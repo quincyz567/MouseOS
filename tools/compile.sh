@@ -7,6 +7,7 @@ source ./config/board.conf
 echo "==========Start building=========="
 
 arduino-cli compile \
+    --warnings all \
     --fqbn "$FQBN" \
     --build-path ./build \
     ./MouseTest

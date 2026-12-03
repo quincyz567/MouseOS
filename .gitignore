@@ -3,5 +3,6 @@
 .env
 firmware/
 build/
+.vscode/
 *.bin
 *.log
