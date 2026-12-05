@@ -1,0 +1,78 @@
+#include "joystick.h"
+#include <algorithm>
+#include <cmath>
+#include <esp32-hal-gpio.h>
+
+
+
+Joystick::Joystick(float continuous_dz, float directional_dz) : 
+    continuous_dz_(continuous_dz), 
+    directional_dz_(directional_dz) {}
+
+void Joystick::init() {
+    pinMode(JOYSTICK_X_PIN, INPUT);
+    pinMode(JOYSTICK_Y_PIN, INPUT);
+    analogReadResolution(12);
+
+    update();
+
+    x_prev_dir_state_ = x_curr_dir_state_;
+    y_prev_dir_state_ = y_curr_dir_state_;
+}
+
+void Joystick::update() {
+    int x_raw = analogRead(JOYSTICK_X_PIN);
+    int y_raw = analogRead(JOYSTICK_Y_PIN);
+
+    x_val_ = std::clamp((x_raw <= X_CEN
+                             ? 1.0f * (X_CEN - x_raw) / (X_CEN - X_MIN)
+                             : 1.0f * (X_CEN - x_raw) / (X_MAX - X_CEN)),
+                        -1.0f, 1.0f);
+
+    y_val_ = std::clamp((y_raw <= Y_CEN
+                             ? 1.0f * (Y_CEN - y_raw) / (Y_CEN - Y_MIN)
+                             : 1.0f * (Y_CEN - y_raw) / (Y_MAX - Y_CEN)),
+                        -1.0f, 1.0f);
+
+    x_val_ = (std::abs(x_val_) < continuous_dz_) ? 0.0f : x_val_;
+    y_val_ = (std::abs(y_val_) < continuous_dz_) ? 0.0f : y_val_;
+
+    x_prev_dir_state_ = x_curr_dir_state_;
+    y_prev_dir_state_ = y_curr_dir_state_;
+
+    if (x_val_ < -directional_dz_) {
+        x_curr_dir_state_ = -1;
+    } else if (x_val_ > directional_dz_) {
+        x_curr_dir_state_ = 1;
+    } else {
+        x_curr_dir_state_ = 0;
+    }
+
+    if (y_val_ < -directional_dz_) {
+        y_curr_dir_state_ = -1;
+    } else if (y_val_ > directional_dz_) {
+        y_curr_dir_state_ = 1;
+    } else {
+        y_curr_dir_state_ = 0;
+    }
+}
+
+float Joystick::get_x_val() const { return x_val_; }
+
+float Joystick::get_y_val() const { return y_val_; }
+
+bool Joystick::to_left() const {
+    return x_prev_dir_state_ == 0 && x_curr_dir_state_ == -1;
+}
+
+bool Joystick::to_right() const {
+    return x_prev_dir_state_ == 0 && x_curr_dir_state_ == 1;
+}
+
+bool Joystick::to_up() const {
+    return y_prev_dir_state_ == 0 && y_curr_dir_state_ == 1;
+}
+
+bool Joystick::to_down() const {
+    return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
+}

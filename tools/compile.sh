@@ -8,6 +8,7 @@ echo "==========Start building=========="
 
 arduino-cli compile \
     --warnings all \
+    --libraries ./lib \
     --fqbn "$FQBN" \
     --build-path ./build \
     ./MouseTest
