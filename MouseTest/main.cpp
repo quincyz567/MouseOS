@@ -1,35 +1,50 @@
+#include "src/drivers/button.h"
+#include "src/drivers/display.h"
+#include "src/drivers/joystick.h"
+#include "src/ui/chart_view.hpp"
+#include "src/ui/text_view.h"
+#include "src/utility.hpp"
 #include <Arduino.h>
 #include <cstdint>
-#include "utility.h"
-#include "display.h"
-#include "button.h"
-#include "joystick.h"
 
-constexpr int WIDTH = 160;
-constexpr int HEIGHT = 128;
-
-#define BUTTON_A_PIN 13
-#define BUTTON_B_PIN 0
+constexpr uint8_t kButtonAPin = 13;
+constexpr uint8_t kButtonBPin = 0;
+constexpr uint32_t kBaud = 115200;
 
 Display display;
-Button buttonA(BUTTON_A_PIN);
-Button buttonB(BUTTON_B_PIN);
+Button buttonA(kButtonAPin);
+Button buttonB(kButtonBPin);
 Joystick joy;
 
 void setup() {
+
+    String str = "MSFT TO THE MOON";
+
     display.init();
     buttonA.init();
     buttonB.init();
     joy.init();
 
-    Serial.begin(115200);
-    display.getDisplay().fillScreen(ST77XX_GREEN);
+    Serial.begin(kBaud);
+
+    TextView header(0, 0, 1, ST7735_GREEN);
+    header.setText(str);
+    header.render(display);
+
+    std::vector<int> data = {3, 1, 7, 10, 0, 2, 6, 2, 8, 1};
+
+    ChartView<int, 20> chart(0, 10, 159, 127, ST7735_GREEN, 5);
+    for (const auto& val : data) {
+        chart.renderIncremental(display, val);
+        delay(1000);
+    }
     
 }
 
 void loop() {
 
-    // print_mem_info();
+    printMemInfo();
+    delay(2000);
 
     /*
     buttonA.update();
@@ -63,28 +78,18 @@ void loop() {
     }
     */
 
-    joy.update();
+    // joy.update();
 
     // Serial.print("X: ");
     // Serial.println(joy.get_x_val());
 
-   
-
     // Serial.print("Y: ");
     // Serial.println(joy.get_y_val());
-     
-    
-    
 
-    // delay(500);
-
-    if (joy.to_left()) Serial.println("To Left");
-    if (joy.to_right()) Serial.println("To Right");
-    if (joy.to_up()) Serial.println("To Up");
-    if (joy.to_down()) Serial.println("To Down");
+    // if (joy.to_left()) Serial.println("To Left");
+    // if (joy.to_right()) Serial.println("To Right");
+    // if (joy.to_up()) Serial.println("To Up");
+    // if (joy.to_down()) Serial.println("To Down");
 
     // Serial.println("================");
-
-
-
 }

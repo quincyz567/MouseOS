@@ -57,22 +57,22 @@ void Joystick::update() {
     }
 }
 
-float Joystick::get_x_val() const { return x_val_; }
+float Joystick::getX() const { return x_val_; }
 
-float Joystick::get_y_val() const { return y_val_; }
+float Joystick::getY() const { return y_val_; }
 
-bool Joystick::to_left() const {
+bool Joystick::toLeft() const {
     return x_prev_dir_state_ == 0 && x_curr_dir_state_ == -1;
 }
 
-bool Joystick::to_right() const {
+bool Joystick::toRight() const {
     return x_prev_dir_state_ == 0 && x_curr_dir_state_ == 1;
 }
 
-bool Joystick::to_up() const {
+bool Joystick::toUp() const {
     return y_prev_dir_state_ == 0 && y_curr_dir_state_ == 1;
 }
 
-bool Joystick::to_down() const {
+bool Joystick::toDown() const {
     return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
 }

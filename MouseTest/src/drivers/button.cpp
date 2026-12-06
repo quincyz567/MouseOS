@@ -1,7 +1,7 @@
 #include "button.h"
 #include <esp32-hal-gpio.h>
 
-Button::Button(int16_t pin) : pin_(pin), 
+Button::Button(uint8_t pin) : pin_(pin), 
 							previous_(false), 
 							current_(false) {}
 

@@ -1,7 +1,7 @@
-#include "utility.h"
+#pragma once
 #include <Arduino.h>
 
-void print_mem_info() {
+void printMemInfo() {
 	Serial.println("===============MEM INFO===============");
 
 	Serial.print("Heap_Total:\t");
@@ -26,3 +26,4 @@ void print_mem_info() {
 
 	Serial.println("=============MEM INFO END=============");
 }
+

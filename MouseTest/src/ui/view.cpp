@@ -1,0 +1,18 @@
+#include "view.h"
+#include <cstdint>
+
+View::View() : x_(0), y_(0), isVisible_(true) {}
+
+View::View(uint8_t x, uint8_t y, bool isVisible)
+    : View(x, y, 0, 0, 1, isVisible) {}
+
+View::View(uint8_t x, uint8_t y, uint8_t x_end, uint8_t y_end, bool isVisible)
+    : View(x, y, x_end, y_end, 1, isVisible) {}
+
+View::View(uint8_t x, uint8_t y, uint8_t x_end, uint8_t y_end, uint8_t padding, bool isVisible) 
+    : x_(x), y_(y), x_end_(x_end), y_end_(y_end), padding_(padding), isVisible_(isVisible) {}
+
+
+void View::setIsVisible(bool isVisible) {
+    isVisible_ = isVisible;
+}

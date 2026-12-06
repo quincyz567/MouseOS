@@ -5,7 +5,7 @@ class Button {
 
   public:
 
-    Button(int16_t pin);
+    Button(uint8_t pin);
 
 	void init();
 
@@ -19,7 +19,7 @@ class Button {
 
   private:
 
-	int16_t pin_;
+	uint8_t pin_;
 
 	bool previous_;
 
