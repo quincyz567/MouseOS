@@ -1,5 +1,6 @@
-#pragma once
+
 #include <Arduino.h>
+#include <WiFi.h>
 
 void printMemInfo() {
 	Serial.println("===============MEM INFO===============");
@@ -27,3 +28,20 @@ void printMemInfo() {
 	Serial.println("=============MEM INFO END=============");
 }
 
+void printWifiInfo() {
+    Serial.println("===============WIFI INFO===============");
+    Serial.println(WiFi.status());
+    Serial.println(WiFi.localIP());
+    Serial.println("=============WIFI INFO END=============");
+}
+
+void waitForDebugger(bool enable) {
+    if (enable) {
+        while (true) {
+            if (Serial.available() && Serial.read() == 's') {
+                break;
+            }
+            delay(10);
+        }
+    }
+}

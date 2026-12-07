@@ -1,6 +1,6 @@
 #pragma once
 #include "../drivers/display.h"
-#include "../utility.hpp"
+#include "../utility.h"
 #include "view.h"
 #include <algorithm>
 #include <stdexcept>
@@ -22,6 +22,78 @@ class ChartView : public View {
         history_.reserve(N);
     };
 
+    void render(Display& display, const std::vector<T>& vec) {
+
+        if (vec.empty())
+            throw std::length_error("ChartView: empty vector");
+
+        if (!isVisible_)
+            return;
+
+        display.getDisplay().drawRect(x_, y_,
+                                      x_end_ - x_ + 1,
+                                      y_end_ - y_ + 1,
+                                      color_);
+
+        history_ = vec;
+
+        auto [minIt, maxIt] = std::minmax_element(vec.begin(), vec.end());
+        currMin_ = *minIt;
+        currMax_ = *maxIt;
+
+        renderHelper(display);
+    }
+
+    void renderIncremental(Display& display, const T& data) {
+        if (history_.size() >= N)
+            throw std::length_error("ChartView: full vector");
+
+        if (!isVisible_)
+            return;
+
+        if (history_.empty()) {
+            display.getDisplay().drawRect(x_, y_,
+                                          x_end_ - x_ + 1,
+                                          y_end_ - y_ + 1,
+                                          color_);
+            history_.push_back(data);
+            currMin_ = data;
+            currMax_ = data;
+            uint8_t scaled = y_ + 1 * (y_end_ - y_);
+            prevScaled_ = scaled;
+            return;
+        }
+
+        // TODO
+        // New data now on history_, which is rendered by helper
+        history_.push_back(data);
+        if (data < currMin_) {
+            currMin_ = data;
+            rerender(display);
+        } else if (data > currMax_) {
+            currMax_ = data;
+            rerender(display);
+            // No need rerender, just incrementally drawing this line segment
+        } else {
+            float norm = (currMax_ == currMin_) ? (1) : 1 - (data - currMin_) * 1.0f / (currMax_ - currMin_);
+            uint8_t scaled = y_ + 1 + padding_ + norm * (y_end_ - y_ - 2 - 2 * padding_);
+
+            size_t i = history_.size() - 1;
+            display.getDisplay().drawLine(x_ + 1 + padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * padding_) / (N - 1)),
+                                          prevScaled_,
+                                          x_ + 1 + padding_ + (i * (x_end_ - x_ - 2 - 2 * padding_) / (N - 1)),
+                                          scaled, color_);
+
+            prevScaled_ = scaled;
+        }
+    }
+
+  private:
+  
+    void rerender(Display& display) {
+        display.clearRegion(x_ + 1, y_ + 1, x_end_ - 1, y_end_ - 1);
+        renderHelper(display);
+    }
 
     // Helper function: render chart based on data stored in history
     void renderHelper(Display& display) {
@@ -45,86 +117,6 @@ class ChartView : public View {
         }
     }
 
-
-
-    void rerender(Display& display) {
-        display.clearRegion(x_ + 1, y_ + 1, x_end_ - 1, y_end_ - 1);
-        renderHelper(display);
-    }
-
-
-
-    void render(Display& display, const std::vector<T>& vec) {
-
-        if (vec.empty()) {
-            throw std::length_error("ChartView: empty vector");
-        }
-
-        if (!isVisible_)
-            return;
-
-        display.getDisplay().drawRect(x_, y_,
-                                      x_end_ - x_ + 1,
-                                      y_end_ - y_ + 1,
-                                      color_);
-
-        history_ = vec;
-
-        auto [minIt, maxIt] = std::minmax_element(vec.begin(), vec.end());
-        currMin_ = *minIt;
-        currMax_ = *maxIt;
-
-        renderHelper(display);
-    }
-
-
-
-    void renderIncremental(Display& display, const T& data) {
-        if (history_.size() >= N) {
-            throw std::length_error("ChartView: full vector");
-        }
-
-        if (!isVisible_)
-            return;
-
-
-        if (history_.empty()) {
-            display.getDisplay().drawRect(x_, y_,
-                                      x_end_ - x_ + 1,
-                                      y_end_ - y_ + 1,
-                                      color_);
-            history_.push_back(data);
-            currMin_ = data;
-            currMax_ = data;
-            uint8_t scaled = y_ + 1 * (y_end_ - y_);
-            prevScaled_ = scaled;
-            return;
-        }
-
-        // TODO
-        // New data now on history_, which is rendered by helper
-        history_.push_back(data);
-        if (data < currMin_) {
-            currMin_ = data;
-            rerender(display);
-        } else if (data > currMax_) {
-            currMax_ = data;
-            rerender(display);
-        // No need rerender, just incrementally drawing this line segment
-        } else {
-            float norm = (currMax_ == currMin_) ? (1) : 1 - (data - currMin_) * 1.0f / (currMax_ - currMin_);
-            uint8_t scaled = y_ + 1 + padding_ + norm * (y_end_ - y_ - 2 - 2 * padding_);
-
-            size_t i = history_.size() - 1;
-            display.getDisplay().drawLine(x_ + 1 + padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * padding_) / (N - 1)),
-                                          prevScaled_,
-                                          x_ + 1 + padding_ + (i * (x_end_ - x_ - 2 - 2 * padding_) / (N - 1)),
-                                          scaled, color_);
-
-            prevScaled_ = scaled;
-        }
-    }
-
   private:
     uint16_t color_;
 
@@ -134,5 +126,4 @@ class ChartView : public View {
     T currMin_;
 
     uint8_t prevScaled_ = 0;
-
 };

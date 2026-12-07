@@ -1,11 +1,21 @@
+#include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
 #include "src/drivers/joystick.h"
+#include "src/drivers/wifi.h"
 #include "src/ui/chart_view.hpp"
 #include "src/ui/text_view.h"
-#include "src/utility.hpp"
+#include "src/utility.h"
 #include <Arduino.h>
+#include <ArduinoJson.h>
+#include <HTTPClient.h>
+#include <Network.h>
+#include <NetworkClient.h>
+#include <NetworkClientSecure.h>
+#include <StreamString.h>
 #include <cstdint>
+#include <esp_heap_caps.h>
+#include <esp_rom_sys.h>
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
@@ -15,36 +25,195 @@ Display display;
 Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
 Joystick joy;
+Wifi wifi;
+
+StockChart stock_chart;
+
+/*
+void allocationFailed(size_t size,
+                      uint32_t caps,
+                      const char* functionName) {
+    esp_rom_printf(
+        "\n[ALLOC FAILED] %s: %u bytes, caps=0x%x\n",
+        functionName,
+        (unsigned int)size,
+        (unsigned int)caps
+    );
+}
+
+void testGetting() {
+    int IPFailureCount = 0;
+    int HTTPFailureCount = 0;
+    int DeserializationFailureCount = 0;
+    int ReserveFailureCount = 0;
+    int StreamWriteFailure = 0;
+    int OtherFailureCount = 0;
+
+    for (int i = 1;; i++) {
+        IPAddress ip;
+        int result = Network.hostByName("query1.finance.yahoo.com", ip);
+
+        delay(500);
+
+        if (result == 1) {
+            NetworkClientSecure client;
+            client.setInsecure();
+
+            HTTPClient http;
+
+            http.begin(client,
+                       "https://query1.finance.yahoo.com/v7/finance/spark?symbols=MSFT&range=1d&interval=1m");
+
+            http.setUserAgent("MouseOS/1.0");
+            http.addHeader("Accept", "application/json");
+
+            http.useHTTP10(true);
+            int status = http.GET();
+
+            delay(500);
+
+            if (status == 200) {
+                // int expectedSize = http.getSize();
+
+                // StreamString payload;
+
+
+                // if (!payload.reserve(8500)) {
+                //     Serial.println("Reserve failed!");
+                //     printMemInfo();
+
+                //     ReserveFailureCount++;
+                // }
+
+
+                // int readResult = http.writeToStream(&payload);
+
+                // Serial.printf("Read result: %d\n", readResult);
+                // Serial.printf("Received: %u\n", payload.length());
+
+                // if (readResult == -10) {
+                //     Serial.println(http.errorToString(readResult));
+                //     StreamWriteFailure++;
+                // } else if (readResult < 0) {
+                //     Serial.println(http.errorToString(readResult));
+                //     OtherFailureCount++;
+                // }
+
+
+
+                Serial.println("Before streaming and parsing:");
+                printMemInfo();
+
+                JsonDocument filter;
+                filter["spark"]["result"][0]["response"][0]["indicators"]["quote"][0]["close"] = true;
+
+                JsonDocument doc;
+                DeserializationError error = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
+                // DeserializationError error = deserializeJson(doc, payload.c_str(), DeserializationOption::Filter(filter));
+                // DeserializationError error = deserializeJson(doc, payload.c_str());
+
+                if (error) {
+                    DeserializationFailureCount++;
+
+                    Serial.println("\n=== Deserialization Failure ===");
+
+                    Serial.println(error.c_str());
+                    // Serial.printf("Expected: %d\n", expectedSize);
+                    // Serial.printf("Received: %u\n", http.get);
+                    // Serial.println(payload);
+                    printMemInfo();
+
+                    Serial.println("=== End of Failure Report ===\n");
+
+                }
+
+                JsonArray prices = doc["spark"]["result"][0]["response"][0]["indicators"]["quote"][0]["close"];
+
+
+                Serial.println("After streaming and parsing:");
+                printMemInfo();
+
+                http.end();
+                client.stop();
+
+            } else {
+                Serial.printf("HTTP GET result: %d\n", status);
+                HTTPFailureCount++;
+
+            }
+
+        } else {
+            Serial.printf("DNS result: %d\n", result);
+            Serial.println(ip);
+            IPFailureCount++;
+        }
+
+        Serial.println("Number of requests made: ");
+        Serial.println(String(i));
+        Serial.println("Number of IP failure: ");
+        Serial.println(String(IPFailureCount));
+        Serial.println("Number of HTTP failure: ");
+        Serial.println(String(HTTPFailureCount));
+        Serial.println("Number of Desirialization failure: ");
+        Serial.println(String(DeserializationFailureCount));
+        Serial.println("Number of SteamWrite failure: ");
+        Serial.println(String(StreamWriteFailure));
+        Serial.println("Number of Other failure: ");
+        Serial.println(String(OtherFailureCount));
+
+    }
+}
+
+*/
+
 
 void setup() {
 
-    String str = "MSFT TO THE MOON";
+    Serial.begin(kBaud);
 
+    waitForDebugger(true);
+
+    Serial.println("========== MouseOS Booting ==========");
+
+    wifi.init();
     display.init();
     buttonA.init();
     buttonB.init();
     joy.init();
 
-    Serial.begin(kBaud);
+    uint32_t start = millis();
 
-    TextView header(0, 0, 1, ST7735_GREEN);
-    header.setText(str);
-    header.render(display);
+    while (!wifi.isConnected()) {
+        if (millis() - start >= 10000) {
+            Serial.println("WiFi connection timeout");
+            return;
+        }
 
-    std::vector<int> data = {3, 1, 7, 10, 0, 2, 6, 2, 8, 1};
-
-    ChartView<int, 20> chart(0, 10, 159, 127, ST7735_GREEN, 5);
-    for (const auto& val : data) {
-        chart.renderIncremental(display, val);
-        delay(1000);
+        delay(10);
     }
-    
+
+    Serial.printf("WiFi connected in %lu ms\n",
+                  millis() - start);
+
+    Serial.printf("WiFi status: %d\n", WiFi.status());
+    Serial.println(WiFi.localIP());
+    Serial.println(WiFi.dnsIP());
+
+    IPAddress ip;
+    int result = Network.hostByName(
+        "query1.finance.yahoo.com", ip);
+
+    Serial.printf("DNS result: %d\n", result);
+    Serial.println(ip);
+
+    printMemInfo();
+
+    stock_chart.start(display, "SOXL", false);
+
+    Serial.println(__LINE__);
 }
 
 void loop() {
-
-    printMemInfo();
-    delay(2000);
 
     /*
     buttonA.update();
@@ -78,7 +247,7 @@ void loop() {
     }
     */
 
-    // joy.update();
+    /* joy.update();
 
     // Serial.print("X: ");
     // Serial.println(joy.get_x_val());
@@ -91,5 +260,6 @@ void loop() {
     // if (joy.to_up()) Serial.println("To Up");
     // if (joy.to_down()) Serial.println("To Down");
 
-    // Serial.println("================");
+     Serial.println("================");
+    */
 }

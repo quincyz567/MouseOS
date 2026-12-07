@@ -7,4 +7,4 @@ cd "$(dirname "$0")/tools"
 
 ./upload.sh
 
-./monitor.sh
+# ./monitor.sh
