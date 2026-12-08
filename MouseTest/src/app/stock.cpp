@@ -11,31 +11,41 @@
 
 StockChart::StockChart() {}
 
-void StockChart::renderChart(Display& display, const std::vector<float>& prices) {
-    auto color = (change_ >= 0) ? ST7735_GREEN : ST7735_RED;
-    ChartView<float, 390> chart(0, 17, color, 10, 1);
-    Serial.println(__LINE__);
-    chart.render(display, prices);
-}
-
-void StockChart::start(Display& display, const String& symbol, bool is_incremental) {
-    StockData data = makeRequest(symbol, is_incremental);
-    Serial.println(__LINE__);
-    if (data.getSuccessful_) {
-        Serial.println(__LINE__);
-        symbol_ = symbol;
-        price_ = data.price_;
-        change_ = data.change_;
-        renderChart(display, data.prices_);
-        renderSymbol(display, symbol);
-        renderCurrPriceAndChg(display, data.price_, data.change_);
+void StockChart::setSymbols(const std::vector<String>& symbols) {
+    stocks_.clear();
+    stocks_.reserve(symbols.size());
+    for (const auto& symbol : symbols) {
+        stocks_.push_back({symbol, {}, 0.0, 0.0});
+        stocks_.back().prices_.reserve(390);
     }
 }
 
-// Return whether request is sucessful and we get real data
-StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
+void StockChart::renderActiveSymbol(Display& display) {
+    stocks_[curr_active_symbol_].prices_.clear();
+    bool request_result = makeRequest(stocks_[curr_active_symbol_]);
+    Serial.println(__LINE__);
+    if (request_result) {
+        Serial.println(__LINE__);
+        renderChart(display);
+        renderSymbol(display);
+        renderCurrPriceAndChg(display);
+    }
+}
 
-    StockData error_data(false, {}, 0.0, 0.0);
+void StockChart::switchSymbol(Display& display, bool left) {
+    if (left) {
+        curr_active_symbol_ = (curr_active_symbol_ + 1) % stocks_.size();
+    } else {
+        curr_active_symbol_ = (curr_active_symbol_ - 1 + stocks_.size()) % stocks_.size();
+    }
+    renderActiveSymbol(display);
+}
+
+
+// Return whether request is sucessful and we get real data
+bool StockChart::makeRequest(StockData& curr_stock) {
+
+    // StockData error_data("", {}, 0.0, 0.0);
 
     Serial.println(__LINE__);
 
@@ -46,7 +56,7 @@ StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
 
     if (result != 1) {
         Serial.println("IP error");
-        return error_data;
+        return false;
     }
 
     NetworkClientSecure client;
@@ -56,19 +66,14 @@ StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
 
     HTTPClient http;
 
-    // ?range=1d&interval=1m&indicators=close
 
+    // We decide not implementing incremental update...
     String url = "https://query1.finance.yahoo.com/v8/finance/chart/";
-    url += symbol + "?range=1d&";
+    url += curr_stock.symbol_ + "?range=1d&interval=1m&indicators=close";
 
     Serial.println(__LINE__);
 
-    // Have only implemented not incremental
-    if (is_incremental) {
-        url += "interval=1d&indicators=close";
-    } else {
-        url += "interval=1m&indicators=close";
-    }
+
     http.begin(client, url);
 
     Serial.println(__LINE__);
@@ -83,7 +88,7 @@ StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
 
     if (status != 200) {
         Serial.println("HTTP error");
-        return error_data;
+        return false;
     }
 
     JsonDocument filter;
@@ -102,7 +107,7 @@ StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
     if (error) {
         Serial.println("Json error");
         Serial.println(error.c_str());
-        return error_data;
+        return false;
     }
 
     Serial.println(__LINE__);
@@ -113,45 +118,58 @@ StockData StockChart::makeRequest(const String& symbol, bool is_incremental) {
 
     Serial.println(String(price));
     Serial.println(String(chg));
+    curr_stock.price_ = price;
+    curr_stock.change_ = chg;
 
     if (prices_json_arrry.isNull() || prices_json_arrry.size() == 0) {
         Serial.println("Json is null");
-        return error_data;
+        return false;
     }
 
-    std::vector<float> prices;
-    prices.reserve(390);
+    // std::vector<float> prices;
+    // prices.reserve(390);
+
+    auto& curr_symbol_prices = curr_stock.prices_;
+
     for (size_t i = 0; i < prices_json_arrry.size(); ++i) {
         float price = prices_json_arrry[i];
         if (price == 0) {
-            prices.push_back(prices_json_arrry[i - 1]);
+            curr_symbol_prices.push_back(prices_json_arrry[i - 1]);
         } else {
-            prices.push_back(price);
+            curr_symbol_prices.push_back(price);
         }
     }
 
     Serial.println(__LINE__);
 
-    return {true, std::move(prices), price, chg};
+    return true;
 
 }
 
-void StockChart::renderSymbol(Display& display, const String& symbol) {
+void StockChart::renderChart(Display& display) {
+    auto color = (stocks_[curr_active_symbol_].change_ >= 0) ? ST7735_GREEN : ST7735_RED;
+    ChartView<float, 390> chart(0, 17, color, 10, 1);
+    Serial.println(__LINE__);
+    chart.clearChart(display);
+    chart.render(display, stocks_[curr_active_symbol_].prices_);
+}
+
+void StockChart::renderSymbol(Display& display) {
     display.clearRegion(0, 0, 80, 16);
-    auto color = (change_ >= 0) ? ST7735_GREEN : ST7735_RED;
-    TextView symbol_view(0, 0, 2, color);
-    symbol_view.setText(symbol);
+    auto color = (stocks_[curr_active_symbol_].change_ >= 0) ? ST7735_GREEN : ST7735_RED;
+    TextView symbol_view(0, 0, 2, color, ST7735_BLACK);
+    symbol_view.setText(stocks_[curr_active_symbol_].symbol_);
     symbol_view.render(display);
 }
 
-void StockChart::renderCurrPriceAndChg(Display& display, float price, float chg) {
-    display.clearRegion(60, 0, 90, 16);
-    auto color = (change_ >= 0) ? ST7735_GREEN : ST7735_RED;
-    TextView price_view(60, 0, 1, color);
-    TextView chg_view(60, 9, 1, color);
+void StockChart::renderCurrPriceAndChg(Display& display) {
+    display.clearRegion(60, 0, 110, 16);
+    auto color = (stocks_[curr_active_symbol_].change_ >= 0) ? ST7735_GREEN : ST7735_RED;
+    TextView price_view(60, 0, 1, color, ST7735_BLACK);
+    TextView chg_view(60, 9, 1, color, ST7735_BLACK);
 
-    price_view.setText(String(price));
-    chg_view.setText(String(chg) + "%");
+    price_view.setText(String(stocks_[curr_active_symbol_].price_));
+    chg_view.setText(String(stocks_[curr_active_symbol_].change_) + "%");
 
     price_view.render(display);
     chg_view.render(display);

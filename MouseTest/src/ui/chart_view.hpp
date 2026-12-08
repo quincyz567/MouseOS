@@ -88,10 +88,14 @@ class ChartView : public View {
         }
     }
 
+    void clearChart(Display& display) {
+        display.clearRegion(x_ + 1, y_ + 1, x_end_ - 1, y_end_ - 1);
+    }
+
   private:
   
     void rerender(Display& display) {
-        display.clearRegion(x_ + 1, y_ + 1, x_end_ - 1, y_end_ - 1);
+        clearChart(display);
         renderHelper(display);
     }
 

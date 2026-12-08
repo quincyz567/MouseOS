@@ -32,6 +32,10 @@ Wifi wifi;
 StockChart stock_chart;
 time_t prevMinute = -1;
 
+std::vector<String> symbols_{"MSFT", "NVDA", "AAPL", "MU", 
+                            "MCD", "GOOG", "AMZN", "QQQM", 
+                            "NFLX", "AVGO"};
+
 /*
 void allocationFailed(size_t size,
                       uint32_t caps,
@@ -212,19 +216,26 @@ void setup() {
 
     printMemInfo();
 
-    stock_chart.start(display, "MSFT", false);
+    stock_chart.setSymbols(symbols_);
 
     Serial.println(__LINE__);
 }
 
 void loop() {
 
+    joy.update();
+
     time_t currMinute = getTimeStamp() / 60;
 
     if (currMinute != prevMinute) {
         prevMinute = currMinute;
         updateClock(display);
+        stock_chart.renderActiveSymbol(display);
     }
+
+    if (joy.toLeft()) stock_chart.switchSymbol(display, true);
+    if (joy.toRight()) stock_chart.switchSymbol(display, false);
+    
 
     /*
     buttonA.update();

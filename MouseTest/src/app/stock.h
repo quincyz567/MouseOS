@@ -11,7 +11,7 @@
 
 
 struct StockData {
-    bool getSuccessful_ = false;
+    String symbol_;
     std::vector<float> prices_;
     float price_ = 0.0;
     float change_ = 0.0;
@@ -22,23 +22,25 @@ class StockChart {
 
         StockChart();
 
-        void start(Display& display, const String& symbol, bool is_incremental);
+        void renderActiveSymbol(Display& display);
+
+        void setSymbols(const std::vector<String>& symbols);
+
+        void switchSymbol(Display& display, bool left);
 
     private:
 
-        StockData makeRequest(const String& symbol, bool is_incremental);
+        bool makeRequest(StockData& curr_stock);
 
-        void renderSymbol(Display& display, const String& symbol);
+        void renderSymbol(Display& display);
 
-        void renderCurrPriceAndChg(Display& display, float price, float chg);
+        void renderCurrPriceAndChg(Display& display);
 
-        void renderChart(Display& display, const std::vector<float>& prices);
+        void renderChart(Display& display);
 
-        String symbol_;
+        std::vector<StockData> stocks_;
 
-        float price_ = 1.0;
-
-        float change_ = 0.0;
+        int8_t curr_active_symbol_ = 0;
 
 
 };
