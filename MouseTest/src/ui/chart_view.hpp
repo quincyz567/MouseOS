@@ -11,16 +11,33 @@
 template <typename T, size_t N>
 class ChartView : public View {
   public:
-    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint8_t up_down_padding, uint8_t left_right_padding)
-        : ChartView(x0, y0, 159, 127, true, color, up_down_padding, left_right_padding) {}
+    ChartView(uint8_t x0, uint8_t y0, uint16_t color,
+              uint8_t up_down_padding, uint8_t left_right_padding)
+        : ChartView(x0, y0, 159, 127,
+                    true, color,
+                    up_down_padding, left_right_padding) {}
 
-    ChartView(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, uint16_t color, uint8_t up_down_padding, uint8_t left_right_padding)
-        : ChartView(x0, y0, x1, y1, true, color, up_down_padding, left_right_padding) {};
+    ChartView(uint8_t x0, uint8_t y0,
+              uint8_t x1, uint8_t y1, uint16_t color,
+              uint8_t up_down_padding, uint8_t left_right_padding)
+        : ChartView(x0, y0, x1, y1,
+                    true, color,
+                    up_down_padding, left_right_padding) {};
 
-    ChartView(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1, bool isVisible, uint16_t color, uint8_t up_down_padding, uint8_t left_right_padding)
-        : View(x0, y0, x1, y1, up_down_padding, left_right_padding, isVisible), color_(color) {
+    ChartView(uint8_t x0, uint8_t y0,
+              uint8_t x1, uint8_t y1,
+              bool isVisible, uint16_t color,
+              uint8_t up_down_padding, uint8_t left_right_padding)
+        : View(x0, y0, x1, y1,
+               up_down_padding, left_right_padding,
+               isVisible),
+          color_(color) {
         history_.reserve(N);
     };
+
+    void setColor(uint16_t color) {
+        color_ = color;
+    }
 
     void render(Display& display, const std::vector<T>& vec) {
 
@@ -93,7 +110,6 @@ class ChartView : public View {
     }
 
   private:
-  
     void rerender(Display& display) {
         clearChart(display);
         renderHelper(display);

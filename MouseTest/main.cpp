@@ -32,9 +32,7 @@ Wifi wifi;
 StockChart stock_chart;
 time_t prevMinute = -1;
 
-std::vector<String> symbols_{"MSFT", "NVDA", "AAPL", "MU", 
-                            "MCD", "GOOG", "AMZN", "QQQM", 
-                            "NFLX", "AVGO"};
+std::vector<String> symbols_{"QQQM", "MSFT", "NVDA", "MU", "AVGO", "MCD", "NFLX", "GOOG", "AMZN"};
 
 /*
 void allocationFailed(size_t size,
@@ -177,7 +175,7 @@ void setup() {
 
     Serial.begin(kBaud);
 
-    waitForDebugger(false);
+    waitForDebugger(true);
 
     Serial.println("========== MouseOS Booting ==========");
 
@@ -218,7 +216,6 @@ void setup() {
 
     stock_chart.setSymbols(symbols_);
 
-    Serial.println(__LINE__);
 }
 
 void loop() {

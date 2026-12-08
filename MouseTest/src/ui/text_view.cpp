@@ -17,10 +17,20 @@ TextView::TextView(uint8_t x, uint8_t y,
       color_(color),
       bgColor_(bgColor),
       textSize_(textSize),
-      textWrap_(true) {}
+      textWrap_(true),
+      bound_({x, y, 0, 0}) {
+}
 
 void TextView::setText(const String& text) {
     text_ = text;
+}
+
+void TextView::setColor(uint16_t color) {
+    color_ = color;
+}
+
+void TextView::clear(Display& display) {
+    display.clearRegion(bound_.x1, bound_.y1, bound_.w, bound_.h);
 }
 
 void TextView::render(Display& display) {
@@ -29,10 +39,15 @@ void TextView::render(Display& display) {
 
     auto& d = display.getDisplay();
 
+    clear(display);
+    
+
     d.setCursor(x_, y_);
     d.setTextColor(color_, bgColor_);
     d.setTextSize(textSize_);
     d.setTextWrap(textWrap_);
+
+    display.getDisplay().getTextBounds(text_, x_, y_, &bound_.x1, &bound_.y1, &bound_.w, &bound_.h);
 
     d.print(text_);
 }

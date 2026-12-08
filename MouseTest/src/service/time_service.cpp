@@ -4,6 +4,8 @@
 #include "../drivers/display.h"
 #include "../ui/text_view.h"
 
+static TextView clock_view(125, 0, 1, ST7735_WHITE);
+
 void syncTime() {
     configTzTime(
         "CST6CDT,M3.2.0/2,M11.1.0/2",
@@ -35,9 +37,8 @@ void updateClock(Display& display) {
 
     char clock_array[6];
     strftime(clock_array, sizeof(clock_array), "%H:%M", &info);
+    
+    clock_view.setText(clock_array);
 
-    TextView clock(125, 0, 1, ST7735_WHITE);
-    clock.setText(clock_array);
-
-    clock.render(display);
+    clock_view.render(display);
 }

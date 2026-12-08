@@ -12,7 +12,7 @@ class Display {
 
     void setBrightness(double brightness);
 
-    void clearRegion(uint8_t x0, uint8_t y0, uint8_t x1, uint8_t y1);
+    void clearRegion(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h);
 
     uint8_t getWidth() const { return kWidth; }
     uint8_t getHeight() const { return kHeight; }

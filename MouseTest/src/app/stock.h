@@ -9,38 +9,48 @@
 #include <NetworkClient.h>
 #include <NetworkClientSecure.h>
 
-
 struct StockData {
-    String symbol_;
-    std::vector<float> prices_;
     float price_ = 0.0;
     float change_ = 0.0;
 };
 
 class StockChart {
-    public:
+  public:
+    StockChart();
 
-        StockChart();
+    void renderActiveSymbol(Display& display);
 
-        void renderActiveSymbol(Display& display);
+    void setSymbols(const std::vector<String>& symbols);
 
-        void setSymbols(const std::vector<String>& symbols);
+    void switchSymbol(Display& display, bool left);
 
-        void switchSymbol(Display& display, bool left);
+  private:
+    bool makeRequest();
 
-    private:
+    void renderSymbol(Display& display);
 
-        bool makeRequest(StockData& curr_stock);
+    void renderCurrPriceAndChg(Display& display);
 
-        void renderSymbol(Display& display);
+    void renderChart(Display& display);
 
-        void renderCurrPriceAndChg(Display& display);
+    std::vector<String> symbols_;
 
-        void renderChart(Display& display);
+    StockData curr_active_stock_meta_;
 
-        std::vector<StockData> stocks_;
+    std::vector<float> curr_active_prices_;
 
-        int8_t curr_active_symbol_ = 0;
+    int8_t curr_active_symbol_ = 0;
 
+    uint16_t color_ = ST7735_ORANGE;
+
+
+
+    ChartView<float, 390> chart{0, 17, color_, 10, 1};
+
+    TextView symbol_view{0, 0, 2, color_};
+
+    TextView price_view{60, 0, 1, color_};
+
+    TextView chg_view{60, 9, 1, color_};
 
 };
