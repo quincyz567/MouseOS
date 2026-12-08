@@ -3,6 +3,7 @@
 #include "src/drivers/display.h"
 #include "src/drivers/joystick.h"
 #include "src/drivers/wifi.h"
+#include "src/service/time_service.h"
 #include "src/ui/chart_view.hpp"
 #include "src/ui/text_view.h"
 #include "src/utility.h"
@@ -17,6 +18,7 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 
+
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
 constexpr uint32_t kBaud = 115200;
@@ -28,6 +30,7 @@ Joystick joy;
 Wifi wifi;
 
 StockChart stock_chart;
+time_t prevMinute = -1;
 
 /*
 void allocationFailed(size_t size,
@@ -166,12 +169,11 @@ void testGetting() {
 
 */
 
-
 void setup() {
 
     Serial.begin(kBaud);
 
-    waitForDebugger(true);
+    waitForDebugger(false);
 
     Serial.println("========== MouseOS Booting ==========");
 
@@ -206,14 +208,23 @@ void setup() {
     Serial.printf("DNS result: %d\n", result);
     Serial.println(ip);
 
+    syncTime();
+
     printMemInfo();
 
-    stock_chart.start(display, "SOXL", false);
+    stock_chart.start(display, "MSFT", false);
 
     Serial.println(__LINE__);
 }
 
 void loop() {
+
+    time_t currMinute = getTimeStamp() / 60;
+
+    if (currMinute != prevMinute) {
+        prevMinute = currMinute;
+        updateClock(display);
+    }
 
     /*
     buttonA.update();

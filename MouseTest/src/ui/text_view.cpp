@@ -4,7 +4,7 @@
 
 TextView::TextView(uint8_t x, uint8_t y, uint8_t size,
                    uint16_t color)
-    : TextView(x, y, size, color, color, true) {}
+    : TextView(x, y, size, color, ST7735_BLACK, true) {}
 
 TextView::TextView(uint8_t x, uint8_t y, uint8_t size,
                    uint16_t color, uint16_t bgColor)
