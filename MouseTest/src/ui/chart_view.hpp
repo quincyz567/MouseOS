@@ -6,9 +6,8 @@
 #include <stdexcept>
 
 // T is data type
-// N is the maximum number of data stored
 
-template <typename T, size_t N>
+template <typename T>
 class ChartView : public View {
   public:
     ChartView(uint8_t x0, uint8_t y0, uint16_t color,
@@ -31,39 +30,54 @@ class ChartView : public View {
         : View(x0, y0, x1, y1,
                up_down_padding, left_right_padding,
                isVisible),
-          color_(color) {
-        history_.reserve(N);
-    };
+          color_(color) {};
 
     void setColor(uint16_t color) {
         color_ = color;
     }
 
-    void render(Display& display, const std::vector<T>& vec) {
+    void render(Display& display, const std::vector<T>& data) {
 
-        if (vec.empty())
-            throw std::length_error("ChartView: empty vector");
-
-        if (!isVisible_)
+        if (data.empty()) {
+            Serial.println("Fucking empty data!");
             return;
+        }
+            
+
+        Serial.println(__LINE__);
+
+
+        if (!isVisible_) {
+            Serial.println("Fucking not visible!");
+            return;
+        }
+            
+
+        Serial.println(__LINE__);
 
         display.getDisplay().drawRect(x_, y_,
                                       x_end_ - x_ + 1,
                                       y_end_ - y_ + 1,
                                       color_);
 
-        history_ = vec;
+        Serial.println(__LINE__);
 
-        auto [minIt, maxIt] = std::minmax_element(vec.begin(), vec.end());
+
+        auto [minIt, maxIt] = std::minmax_element(data.begin(), data.end());
         currMin_ = *minIt;
         currMax_ = *maxIt;
 
-        renderHelper(display);
+        Serial.println(__LINE__);
+
+        renderHelper(display, data);
     }
 
-    void renderIncremental(Display& display, const T& data) {
-        if (history_.size() >= N)
-            throw std::length_error("ChartView: full vector");
+
+    // TODO Refactoring...
+    /*
+    void renderIncremental(Display& display, const std::vector<T>& data) {
+        // if (history_.size() >= N)
+        //     throw std::length_error("ChartView: full vector");
 
         if (!isVisible_)
             return;
@@ -104,23 +118,29 @@ class ChartView : public View {
             prevScaled_ = scaled;
         }
     }
+    */
+
 
     void clearChart(Display& display) {
         display.clearRegion(x_ + 1, y_ + 1, x_end_ - 1, y_end_ - 1);
     }
 
   private:
-    void rerender(Display& display) {
+    // TODO Refactoring...
+    /*
+    void rerender(Display& display, const std::vector<T>& data) {
         clearChart(display);
-        renderHelper(display);
+        renderHelper(display, data);
     }
+    */
 
     // Helper function: render chart based on data stored in history
-    void renderHelper(Display& display) {
-        for (size_t i = 0; i < history_.size(); ++i) {
-            const T& data = history_[i];
+    void renderHelper(Display& display, const std::vector<T>& data) {
 
-            float norm = (currMax_ == currMin_) ? (1) : 1 - (data - currMin_) * 1.0f / (currMax_ - currMin_);
+        for (size_t i = 0; i < data.size(); ++i) {
+            const T& curr_data = data[i];
+
+            float norm = (currMax_ == currMin_) ? (1) : 1 - (curr_data - currMin_) * 1.0f / (currMax_ - currMin_);
             uint8_t scaled = y_ + 1 + up_down_padding_ + norm * (y_end_ - y_ - 2 - 2 * up_down_padding_);
 
             if (i == 0) {
@@ -128,22 +148,25 @@ class ChartView : public View {
                 continue;
             }
 
-            display.getDisplay().drawLine(x_ + 1 + left_right_padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (N - 1)),
+            display.getDisplay().drawLine(x_ + 1 + left_right_padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (data.size() - 1)),
                                           prevScaled_,
-                                          x_ + 1 + left_right_padding_ + (i * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (N - 1)),
+                                          x_ + 1 + left_right_padding_ + (i * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (data.size() - 1)),
                                           scaled, color_);
 
             prevScaled_ = scaled;
         }
+        rendered_count_ = data.size();
     }
 
   private:
     uint16_t color_;
 
-    std::vector<T> history_;
+    // std::vector<T> history_;
 
     T currMax_;
     T currMin_;
+
+    size_t rendered_count_ = 0;
 
     uint8_t prevScaled_ = 0;
 };

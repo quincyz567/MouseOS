@@ -45,12 +45,15 @@ class StockChart {
 
 
 
-    ChartView<float, 390> chart{0, 17, color_, 10, 1};
+    ChartView<float> chart{0, 17, color_, 10, 1};
 
     TextView symbol_view{0, 0, 2, color_};
 
     TextView price_view{60, 0, 1, color_};
 
     TextView chg_view{60, 9, 1, color_};
+
+
+    
 
 };

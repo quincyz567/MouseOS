@@ -175,7 +175,7 @@ void setup() {
 
     Serial.begin(kBaud);
 
-    waitForDebugger(true);
+    waitForDebugger(false);
 
     Serial.println("========== MouseOS Booting ==========");
 
@@ -210,11 +210,16 @@ void setup() {
     Serial.printf("DNS result: %d\n", result);
     Serial.println(ip);
 
+
     syncTime();
 
     printMemInfo();
 
+    Serial.println(__LINE__);
+
     stock_chart.setSymbols(symbols_);
+
+    Serial.println(__LINE__);
 
 }
 
@@ -230,8 +235,12 @@ void loop() {
         stock_chart.renderActiveSymbol(display);
     }
 
+    // Serial.println(__LINE__);
+
     if (joy.toLeft()) stock_chart.switchSymbol(display, true);
     if (joy.toRight()) stock_chart.switchSymbol(display, false);
+
+    // Serial.println(__LINE__);
     
 
     /*
