@@ -10,7 +10,11 @@ class Display {
 
     void init();
 
-    void setBrightness(double brightness);
+    void setBrightness(float brightness);
+
+    float getBrightness() const;
+
+    void switchScreenState();
 
     void clearRegion(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h);
 
@@ -28,6 +32,10 @@ class Display {
 
     static constexpr uint8_t kWidth = 160;
     static constexpr uint8_t kHeight = 128;
+
+    float brightness_ = 1.0f;
+
+    bool is_screen_off_ = false;
 
     Adafruit_ST7735 display{&SPI, kCsPin, kDcPin, kRstPin};
 };

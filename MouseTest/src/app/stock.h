@@ -8,10 +8,23 @@
 #include <Network.h>
 #include <NetworkClient.h>
 #include <NetworkClientSecure.h>
+#include <unordered_map>
+#include <unordered_set>
+#include <set>
 
 struct StockData {
     float price_ = 0.0;
     float change_ = 0.0;
+};
+
+
+// JsonError id: 0: json is null
+// 1: other json error
+
+enum ErrorType {
+    IpError,
+    HttpError,
+    JsonError,
 };
 
 class StockChart {
@@ -24,6 +37,9 @@ class StockChart {
 
     void switchSymbol(Display& display, bool left);
 
+    // TEST MODULE
+    void printErrorCollection();
+
   private:
     bool makeRequest();
 
@@ -32,6 +48,8 @@ class StockChart {
     void renderCurrPriceAndChg(Display& display);
 
     void renderChart(Display& display);
+
+  private:
 
     std::vector<String> symbols_;
 
@@ -43,8 +61,6 @@ class StockChart {
 
     uint16_t color_ = ST7735_ORANGE;
 
-
-
     ChartView<float> chart{0, 17, color_, 10, 1};
 
     TextView symbol_view{0, 0, 2, color_};
@@ -54,6 +70,12 @@ class StockChart {
     TextView chg_view{60, 9, 1, color_};
 
 
-    
+    NetworkClientSecure client;
+
+    HTTPClient http;
+
+    std::unordered_map<ErrorType, std::unordered_set<int>> error_collection;
+
+    std::set<String> other_json_error;
 
 };

@@ -7,6 +7,8 @@
 
 // T is data type
 
+inline constexpr size_t N = 390;
+
 template <typename T>
 class ChartView : public View {
   public:
@@ -148,9 +150,9 @@ class ChartView : public View {
                 continue;
             }
 
-            display.getDisplay().drawLine(x_ + 1 + left_right_padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (data.size() - 1)),
+            display.getDisplay().drawLine(x_ + 1 + left_right_padding_ + ((i - 1) * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (N - 1)),
                                           prevScaled_,
-                                          x_ + 1 + left_right_padding_ + (i * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (data.size() - 1)),
+                                          x_ + 1 + left_right_padding_ + (i * (x_end_ - x_ - 2 - 2 * left_right_padding_) / (N - 1)),
                                           scaled, color_);
 
             prevScaled_ = scaled;

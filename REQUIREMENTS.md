@@ -22,3 +22,49 @@ FR-01 Show single stock single day price changes. Display a chart and company sy
 FR-02 Able to store a watchlist and switch the stock displayed by joystick
 
 
+========================================================
+
+Features:
+
+Weather
+
+Clock
+
+Weather radar
+
+MP_Maze + BakaCat
+
+Resources monitor (Power, memory)
+
+Multi-task switching
+
+Remote video streaming display
+
+Thermal Imaging
+
+Screenshot
+
+
+==============================================
+
+```
+unsigned long start = micros();
+
+// 需要测量的代码
+stock_chart.renderActiveSymbol(display);
+
+unsigned long elapsed = micros() - start;
+
+Serial.printf("Execution time: %lu us\n", elapsed);
+```
+
+
+```
+unsigned long start = millis();
+
+http.GET();
+
+unsigned long elapsed = millis() - start;
+
+Serial.printf("Execution time: %lu ms\n", elapsed);
+```

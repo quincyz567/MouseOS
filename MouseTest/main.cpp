@@ -30,7 +30,10 @@ Joystick joy;
 Wifi wifi;
 
 StockChart stock_chart;
-time_t prevMinute = -1;
+time_t prevCycle = -1;
+
+static bool comboActive = false;
+
 
 std::vector<String> symbols_{"QQQM", "MSFT", "NVDA", "MU", "AVGO", "MCD", "NFLX", "GOOG", "AMZN"};
 
@@ -226,11 +229,13 @@ void setup() {
 void loop() {
 
     joy.update();
+    buttonA.update();
+    buttonB.update();
 
-    time_t currMinute = getTimeStamp() / 60;
+    time_t currCycle = getTimeStamp() / 60;
 
-    if (currMinute != prevMinute) {
-        prevMinute = currMinute;
+    if (currCycle != prevCycle) {
+        prevCycle = currCycle;
         updateClock(display);
         stock_chart.renderActiveSymbol(display);
     }
@@ -239,6 +244,27 @@ void loop() {
 
     if (joy.toLeft()) stock_chart.switchSymbol(display, true);
     if (joy.toRight()) stock_chart.switchSymbol(display, false);
+
+    if (buttonA.justReleased()) {
+        stock_chart.printErrorCollection();
+    }
+
+
+    // Good, brightness adjectment, temp comment out
+    // if (buttonA.justReleased() && !comboActive) display.setBrightness(display.getBrightness() + 0.25f);
+    // if (buttonB.justReleased() && !comboActive) display.setBrightness(display.getBrightness() - 0.25f);
+    // if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
+    //     comboActive = true;
+    //     display.switchScreenState();
+    // }
+    // if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
+    //     comboActive = false;
+    // }
+
+    
+
+
+    
 
     // Serial.println(__LINE__);
     

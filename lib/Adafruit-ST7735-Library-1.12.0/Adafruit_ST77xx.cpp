@@ -32,7 +32,8 @@
 #endif
 #include <SPI.h>
 
-#define SPI_DEFAULT_FREQ 32000000 ///< Default SPI data clock frequency
+// #define SPI_DEFAULT_FREQ 32000000 ///< Default SPI data clock frequency
+#define SPI_DEFAULT_FREQ 80000000
 
 /**************************************************************************/
 /*!
