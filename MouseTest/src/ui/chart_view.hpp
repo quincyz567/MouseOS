@@ -12,31 +12,39 @@ inline constexpr size_t N = 390;
 template <typename T>
 class ChartView : public View {
   public:
-    ChartView(uint8_t x0, uint8_t y0, uint16_t color,
+    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding)
         : ChartView(x0, y0, 159, 127,
-                    true, color,
+                    true, color, dash_gap,
                     up_down_padding, left_right_padding) {}
 
     ChartView(uint8_t x0, uint8_t y0,
-              uint8_t x1, uint8_t y1, uint16_t color,
+              uint8_t x1, uint8_t y1, uint16_t color, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding)
         : ChartView(x0, y0, x1, y1,
-                    true, color,
+                    true, color, dash_gap,
                     up_down_padding, left_right_padding) {};
 
     ChartView(uint8_t x0, uint8_t y0,
               uint8_t x1, uint8_t y1,
-              bool isVisible, uint16_t color,
+              bool isVisible, uint16_t color, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding)
         : View(x0, y0, x1, y1,
                up_down_padding, left_right_padding,
                isVisible),
-          color_(color) {};
+          color_(color), dash_gap_(dash_gap) {};
 
     void setColor(uint16_t color) {
         color_ = color;
     }
+
+
+    void drawDash(Display& display) {
+        for (uint8_t y = y_ + dash_gap_; y <= y_end_; y += dash_gap_) {
+            display.getDisplay().drawFastHLine(x_, y, x_end_ - x_ + 1, ST7735_DARKGRAY);
+        }
+    }
+
 
     void render(Display& display, const std::vector<T>& data) {
 
@@ -57,10 +65,12 @@ class ChartView : public View {
 
         Serial.println(__LINE__);
 
-        display.getDisplay().drawRect(x_, y_,
-                                      x_end_ - x_ + 1,
-                                      y_end_ - y_ + 1,
-                                      color_);
+        drawDash(display);
+
+        // display.getDisplay().drawRect(x_, y_,
+        //                               x_end_ - x_ + 1,
+        //                               y_end_ - y_ + 1,
+        //                               color_);
 
         Serial.println(__LINE__);
 
@@ -162,6 +172,8 @@ class ChartView : public View {
 
   private:
     uint16_t color_;
+
+    uint8_t dash_gap_;
 
     // std::vector<T> history_;
 

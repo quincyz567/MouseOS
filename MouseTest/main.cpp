@@ -1,3 +1,4 @@
+#include "src/app/clock.h"
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
@@ -17,25 +18,33 @@
 #include <cstdint>
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
-
+#include <time.h>
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
 constexpr uint32_t kBaud = 115200;
+constexpr uint8_t kMazeBlockSize = 8;
 
 Display display;
+Joystick joy;
 Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
-Joystick joy;
 Wifi wifi;
 
-StockChart stock_chart;
-time_t prevCycle = -1;
+AppContext app_context{
+    display,
+    joy,
+    buttonA,
+    buttonB,
+    0,
+    0};
 
 static bool comboActive = false;
 
-
 std::vector<String> symbols_{"QQQM", "MSFT", "NVDA", "MU", "AVGO", "MCD", "NFLX", "GOOG", "AMZN"};
+
+StockChart stock_chart(symbols_);
+Clock clock_app;
 
 /*
 void allocationFailed(size_t size,
@@ -213,61 +222,55 @@ void setup() {
     Serial.printf("DNS result: %d\n", result);
     Serial.println(ip);
 
-
     syncTime();
 
     printMemInfo();
 
     Serial.println(__LINE__);
 
-    stock_chart.setSymbols(symbols_);
+    stock_chart.start(app_context);
+    clock_app.start(app_context);
 
     Serial.println(__LINE__);
 
+    // display.getDisplay().fillScreen(0xedeb);
+
+    // for (uint8_t i = 0; i < display.getHeight(); i += kMazeBlockSize) {
+    //     display.getDisplay().drawFastHLine(0, i, display.getWidth(), 0x838A);
+    // }
+
+    // for (uint8_t i = 0; i < display.getWidth(); i += kMazeBlockSize) {
+    //     display.getDisplay().drawFastVLine(i, 0, display.getHeight(), 0x838A);
+    // }
 }
 
 void loop() {
 
-    joy.update();
-    buttonA.update();
-    buttonB.update();
+    app_context.update();
 
-    time_t currCycle = getTimeStamp() / 60;
-
-    if (currCycle != prevCycle) {
-        prevCycle = currCycle;
-        updateClock(display);
-        stock_chart.renderActiveSymbol(display);
-    }
+    stock_chart.run(app_context);
+    clock_app.run(app_context);
 
     // Serial.println(__LINE__);
 
-    if (joy.toLeft()) stock_chart.switchSymbol(display, true);
-    if (joy.toRight()) stock_chart.switchSymbol(display, false);
+    // if (buttonA.justReleased()) {
+    //     stock_chart.printErrorCollection();
+    // }
 
-    if (buttonA.justReleased()) {
-        stock_chart.printErrorCollection();
+    // Works fine, brightness adjectment, temp comment out
+    if (buttonA.justReleased() && !comboActive)
+        display.setBrightness(display.getBrightness() + 0.25f);
+    if (buttonB.justReleased() && !comboActive)
+        display.setBrightness(display.getBrightness() - 0.25f);
+    if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
+        comboActive = true;
+        display.switchScreenState();
+    }
+    if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
+        comboActive = false;
     }
 
-
-    // Good, brightness adjectment, temp comment out
-    // if (buttonA.justReleased() && !comboActive) display.setBrightness(display.getBrightness() + 0.25f);
-    // if (buttonB.justReleased() && !comboActive) display.setBrightness(display.getBrightness() - 0.25f);
-    // if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
-    //     comboActive = true;
-    //     display.switchScreenState();
-    // }
-    // if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
-    //     comboActive = false;
-    // }
-
-    
-
-
-    
-
     // Serial.println(__LINE__);
-    
 
     /*
     buttonA.update();

@@ -2,38 +2,43 @@
 #include "../drivers/display.h"
 #include "../ui/chart_view.hpp"
 #include "../ui/text_view.h"
+#include "app.h"
+#include "app_context.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <Network.h>
 #include <NetworkClient.h>
 #include <NetworkClientSecure.h>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
-#include <set>
 
 struct StockData {
     float price_ = 0.0;
     float change_ = 0.0;
 };
 
-
 // JsonError id: 0: json is null
 // 1: other json error
 
-enum ErrorType {
+enum class ErrorType {
     IpError,
     HttpError,
     JsonError,
 };
 
-class StockChart {
+class StockChart : public App {
   public:
-    StockChart();
+    StockChart(const std::vector<String>& symbol);
+
+    void start(AppContext& context) override;
+
+    void run(AppContext& context) override;
 
     void renderActiveSymbol(Display& display);
 
-    void setSymbols(const std::vector<String>& symbols);
+    void renderActivePriceAndChg(Display& display);
 
     void switchSymbol(Display& display, bool left);
 
@@ -41,7 +46,9 @@ class StockChart {
     void printErrorCollection();
 
   private:
-    bool makeRequest();
+    bool fetchPriceAndChg();
+
+    bool fetchFullData();
 
     void renderSymbol(Display& display);
 
@@ -49,8 +56,9 @@ class StockChart {
 
     void renderChart(Display& display);
 
-  private:
+    void renderIndicators(Display& display);
 
+  private:
     std::vector<String> symbols_;
 
     StockData curr_active_stock_meta_;
@@ -59,16 +67,22 @@ class StockChart {
 
     int8_t curr_active_symbol_ = 0;
 
+    uint32_t last_min_time = 0;
+    uint32_t last_30_time = 0;
+
     uint16_t color_ = ST7735_ORANGE;
 
-    ChartView<float> chart{0, 17, color_, 10, 1};
+    TextView symbol_view{5, 5, 2, ST7735_WHITE};
 
-    TextView symbol_view{0, 0, 2, color_};
+    TextView price_view{5, 24, 1, ST7735_WHITE};
 
-    TextView price_view{60, 0, 1, color_};
+    TextView chg_view{120, 24, 1, color_};
 
-    TextView chg_view{60, 9, 1, color_};
+    TextView left_symbol_indicator{15, 118, 1, ST7735_GRAY};
 
+    TextView right_symbol_indicator{122, 118, 1, ST7735_GRAY};
+
+    ChartView<float> chart{5, 35, 154, 114, color_, 20, 8, 1};
 
     NetworkClientSecure client;
 
@@ -77,5 +91,4 @@ class StockChart {
     std::unordered_map<ErrorType, std::unordered_set<int>> error_collection;
 
     std::set<String> other_json_error;
-
 };

@@ -26,6 +26,8 @@ FR-02 Able to store a watchlist and switch the stock displayed by joystick
 
 Features:
 
+Mouseberg (Good!)
+
 Weather
 
 Clock
@@ -43,6 +45,8 @@ Remote video streaming display
 Thermal Imaging
 
 Screenshot
+
+Refactor display driver to support RGB666
 
 
 ==============================================

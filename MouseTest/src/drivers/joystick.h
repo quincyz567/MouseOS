@@ -22,6 +22,12 @@ class Joystick {
 
     bool toDown() const;
 
+    bool isLeftReleased() const;
+    bool isRightReleased() const;
+    bool isUpReleased() const;
+    bool isDownReleased() const;
+
+
   private:
 
     static constexpr uint8_t JOYSTICK_X_PIN = 5;
@@ -39,7 +45,7 @@ class Joystick {
     // the joystick values are oriented such that
     // (0, 0) is the top-right corner
 
-    // -1: right, 0: neutral, 1: left
+    // -1: left, 0: neutral, 1: right
     int8_t x_curr_dir_state_ = 0;
     int8_t y_curr_dir_state_ = 0;
 

@@ -25,7 +25,6 @@ class TextView : public View {
 
     void setColor(uint16_t color);
 
-
     void clear(Display& display);
 
     void render(Display& display);
@@ -42,5 +41,4 @@ class TextView : public View {
     String text_;
 
     TextBound bound_;
-
 };

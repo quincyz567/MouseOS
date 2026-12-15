@@ -10,5 +10,3 @@ void syncTime();
 time_t getTimeStamp();
 
 struct tm getTimeInfo();
-
-void updateClock(Display& display);

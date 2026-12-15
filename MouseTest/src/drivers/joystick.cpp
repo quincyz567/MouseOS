@@ -3,11 +3,8 @@
 #include <cmath>
 #include <esp32-hal-gpio.h>
 
-
-
-Joystick::Joystick(float continuous_dz, float directional_dz) : 
-    continuous_dz_(continuous_dz), 
-    directional_dz_(directional_dz) {}
+Joystick::Joystick(float continuous_dz, float directional_dz) : continuous_dz_(continuous_dz),
+                                                                directional_dz_(directional_dz) {}
 
 void Joystick::init() {
     pinMode(JOYSTICK_X_PIN, INPUT);
@@ -75,4 +72,20 @@ bool Joystick::toUp() const {
 
 bool Joystick::toDown() const {
     return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
+}
+
+bool Joystick::isLeftReleased() const {
+    return x_prev_dir_state_ == -1 && x_curr_dir_state_ == 0;
+}
+
+bool Joystick::isRightReleased() const {
+    return x_prev_dir_state_ == 1 && x_curr_dir_state_ == 0;
+}
+
+bool Joystick::isUpReleased() const {
+    return y_prev_dir_state_ == 1 && x_curr_dir_state_ == 0;
+}
+
+bool Joystick::isDownReleased() const {
+    return y_prev_dir_state_ == -1 && x_curr_dir_state_ == 0;
 }
