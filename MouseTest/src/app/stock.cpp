@@ -10,6 +10,7 @@
 #include <NetworkClient.h>
 #include <NetworkClientSecure.h>
 #include <StreamUtils.h>
+#include "../ui/view.h"
 
 StockChart::StockChart(const std::vector<String>& symbol) : symbols_(symbol) {
     curr_active_prices_.reserve(390);
@@ -21,6 +22,8 @@ StockChart::StockChart(const std::vector<String>& symbol) : symbols_(symbol) {
 
 void StockChart::start(AppContext& context) {
     renderActiveSymbol(context.display);
+    context.display.getDisplay().fillTriangle(5, 121, 10, 119, 10, 123, ST7735_GRAY);
+    context.display.getDisplay().fillTriangle(155, 121, 150, 119, 150, 123, ST7735_GRAY);
 }
 
 void StockChart::run(AppContext& context) {
@@ -35,9 +38,9 @@ void StockChart::run(AppContext& context) {
         renderActivePriceAndChg(context.display);
     }
 
-    if (context.joy.isLeftReleased())
+    if (context.joy.isLeft())
         switchSymbol(context.display, true);
-    if (context.joy.isRightReleased())
+    if (context.joy.isRight())
         switchSymbol(context.display, false);
 }
 
@@ -305,8 +308,6 @@ void StockChart::renderIndicators(Display& display) {
     left_symbol_indicator.render(display);
     right_symbol_indicator.render(display);
 
-    display.getDisplay().fillTriangle(5, 121, 10, 119, 10, 123, ST7735_GRAY);
-    display.getDisplay().fillTriangle(155, 121, 150, 119, 150, 123, ST7735_GRAY);
 }
 
 void StockChart::printErrorCollection() {

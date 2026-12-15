@@ -13,6 +13,7 @@
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
+#include "../ui/view.h"
 
 struct StockData {
     float price_ = 0.0;
@@ -72,15 +73,15 @@ class StockChart : public App {
 
     uint16_t color_ = ST7735_ORANGE;
 
-    TextView symbol_view{5, 5, 2, ST7735_WHITE};
+    TextView symbol_view{5, 2, ST7735_WHITE, View::Alignment::LEFT, 5};
 
-    TextView price_view{5, 24, 1, ST7735_WHITE};
+    TextView price_view{24, 1, ST7735_WHITE, View::Alignment::LEFT, 5};
 
-    TextView chg_view{120, 24, 1, color_};
+    TextView chg_view{24, 1, color_, View::Alignment::RIGHT, -5};
 
-    TextView left_symbol_indicator{15, 118, 1, ST7735_GRAY};
+    TextView left_symbol_indicator{118, 1, ST7735_GRAY, View::Alignment::LEFT, 15};
 
-    TextView right_symbol_indicator{122, 118, 1, ST7735_GRAY};
+    TextView right_symbol_indicator{118, 1, ST7735_GRAY, View::Alignment::RIGHT, -15};
 
     ChartView<float> chart{5, 35, 154, 114, color_, 20, 8, 1};
 

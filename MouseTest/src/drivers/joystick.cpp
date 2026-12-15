@@ -74,6 +74,27 @@ bool Joystick::toDown() const {
     return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
 }
 
+
+
+bool Joystick::isLeft() const {
+    return x_curr_dir_state_ == -1;
+}
+
+bool Joystick::isRight() const {
+    return x_curr_dir_state_ == 1;
+}
+
+bool Joystick::isUp() const {
+    return y_curr_dir_state_ == 1;
+}
+
+bool Joystick::isDown() const {
+    return y_curr_dir_state_ == -1;
+}
+
+
+
+
 bool Joystick::isLeftReleased() const {
     return x_prev_dir_state_ == -1 && x_curr_dir_state_ == 0;
 }

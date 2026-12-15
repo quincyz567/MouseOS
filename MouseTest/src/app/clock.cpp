@@ -5,7 +5,6 @@
 
 void Clock::start(AppContext& context) {
     updateTime(context);
-    renderClock(context.display);
 }
 
 void Clock::run(AppContext& context) {

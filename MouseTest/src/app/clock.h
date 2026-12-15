@@ -2,7 +2,7 @@
 #include "app.h"
 #include "../ui/text_view.h"
 #include "../drivers/display.h"
-
+#include "../ui/view.h"
 
 
 class Clock : public App {
@@ -18,7 +18,7 @@ class Clock : public App {
     void renderClock(Display& display);
 
   private:
-    TextView clock_view{125, 5, 1, ST7735_WHITE};
+    TextView clock_view{5, 1, ST7735_WHITE, View::Alignment::RIGHT, -5};
 
     char clock_array[6];
 

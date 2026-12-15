@@ -11,16 +11,17 @@ class Joystick {
     void update();
 
     float getX() const;
-
     float getY() const;
 
     bool toLeft() const;
-
     bool toRight() const;
-
     bool toUp() const;
-
     bool toDown() const;
+
+    bool isLeft() const;
+    bool isRight() const;
+    bool isUp() const;
+    bool isDown() const;
 
     bool isLeftReleased() const;
     bool isRightReleased() const;

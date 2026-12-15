@@ -228,8 +228,9 @@ void setup() {
 
     Serial.println(__LINE__);
 
-    stock_chart.start(app_context);
     clock_app.start(app_context);
+    stock_chart.start(app_context);
+    
 
     Serial.println(__LINE__);
 

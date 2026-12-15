@@ -6,7 +6,8 @@ class View {
     enum class Alignment {
         LEFT,
         CENTER,
-        RIGHT
+        RIGHT,
+        CUSTOM
     };
 
   public:
@@ -22,7 +23,15 @@ class View {
          uint8_t up_down_padding, uint8_t left_right_padding,
          bool isVisible);
 
-    void setAlignment(Alignment aln);
+    View(uint8_t y, bool isVisible);
+
+    View(uint8_t y,
+         uint8_t x_end, uint8_t y_end,
+         bool isVisible);
+
+    View(uint8_t y, uint8_t x_end, uint8_t y_end,
+         uint8_t up_down_padding, uint8_t left_right_padding,
+         bool isVisible);
 
     void setIsVisible(bool isVisible);
 
@@ -33,7 +42,6 @@ class View {
     uint8_t x_end_ = 0;
     uint8_t y_end_ = 0;
 
-    Alignment aln_ = Alignment::LEFT;
 
     // Outside padding or inside padding
     // depend on specific view types
