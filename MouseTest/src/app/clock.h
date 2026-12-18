@@ -17,6 +17,12 @@ class Clock : public App {
 
     void renderClock(Display& display);
 
+    void renderScreenshot(Display& display) override ;
+
+    void prepareScreenshot() override;
+    
+    void finishScreenshot() override;
+
   private:
     TextView clock_view{5, 1, ST7735_WHITE, View::Alignment::RIGHT, -5};
 

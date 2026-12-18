@@ -3,6 +3,7 @@
 #include "../service/time_service.h"
 #include "../ui/chart_view.hpp"
 #include "../ui/text_view.h"
+#include "../ui/view.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
@@ -10,10 +11,9 @@
 #include <NetworkClient.h>
 #include <NetworkClientSecure.h>
 #include <StreamUtils.h>
-#include "../ui/view.h"
 
-StockChart::StockChart(const std::vector<String>& symbol) : symbols_(symbol) {
-    curr_active_prices_.reserve(390);
+StockChart::StockChart() {
+    curr_active_prices_.reserve(395);
 
     client.setInsecure();
     http.useHTTP10(false);
@@ -22,26 +22,29 @@ StockChart::StockChart(const std::vector<String>& symbol) : symbols_(symbol) {
 
 void StockChart::start(AppContext& context) {
     renderActiveSymbol(context.display);
-    context.display.getDisplay().fillTriangle(5, 121, 10, 119, 10, 123, ST7735_GRAY);
-    context.display.getDisplay().fillTriangle(155, 121, 150, 119, 150, 123, ST7735_GRAY);
+    renderArrows(context.display);
 }
 
 void StockChart::run(AppContext& context) {
 
     // Update chart, price and chg
-    // else if 30s, ONLY update price and chg
-    if (context.uptime - last_min_time > 60000) {
+    // else if 5s, ONLY update price and chg
+    if (context.joy.isLeft()) {
+        switchSymbol(context.display, true);
         last_min_time = context.uptime;
+        last_price_time = context.uptime;
+    } else if (context.joy.isRight()) {
+        switchSymbol(context.display, false);
+        last_min_time = context.uptime;
+        last_price_time = context.uptime;
+    } else if (context.uptime - last_min_time >= 60000) {
+        last_min_time = context.uptime;
+        last_price_time = context.uptime;
         renderActiveSymbol(context.display);
-    } else if (context.uptime - last_30_time > 30000) {
-        last_30_time = context.uptime;
+    } else if (context.uptime - last_price_time >= 5000) {
+        last_price_time = context.uptime;
         renderActivePriceAndChg(context.display);
     }
-
-    if (context.joy.isLeft())
-        switchSymbol(context.display, true);
-    if (context.joy.isRight())
-        switchSymbol(context.display, false);
 }
 
 void StockChart::renderActivePriceAndChg(Display& display) {
@@ -97,6 +100,26 @@ void StockChart::renderActiveSymbol(Display& display) {
     renderIndicators(display);
 }
 
+void StockChart::renderScreenshot(Display& display) {
+
+    renderChart(display);
+
+    renderSymbol(display);
+
+    renderCurrPriceAndChg(display);
+
+    renderIndicators(display);
+
+    renderArrows(display);
+}
+
+void StockChart::prepareScreenshot() {
+    http.end();
+    client.stop();
+}
+
+void StockChart::finishScreenshot() {}
+
 void StockChart::switchSymbol(Display& display, bool left) {
     if (left) {
         curr_active_symbol_ = (curr_active_symbol_ - 1 + symbols_.size()) % symbols_.size();
@@ -111,8 +134,12 @@ bool StockChart::fetchPriceAndChg() {
 
     // We decide not implementing incremental update...
     // https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d
-    String url = "https://query1.finance.yahoo.com/v8/finance/chart/";
-    url += symbols_[curr_active_symbol_] + "?range=1d&interval=1d";
+
+    char url[128];
+    snprintf(url, sizeof(url),
+             "https://query1.finance.yahoo.com/v8/finance/chart/"
+             "%s?range=1d&interval=1d",
+             symbols_[curr_active_symbol_]);
 
     http.begin(client, url);
     http.setUserAgent("MouseOS/1.0");
@@ -141,8 +168,8 @@ bool StockChart::fetchPriceAndChg() {
             : raw_stream;
 
     JsonDocument filter;
-    filter["chart"]["result"][0]["meta"]["regularMarketPrice"] = true;
-    filter["chart"]["result"][0]["meta"]["regularMarketChangePercent"] = true;
+    filter["chart"]["result"][0]["meta"]["fulldayPrice"] = true;
+    filter["chart"]["result"][0]["meta"]["fulldayChangePercent"] = true;
 
     JsonDocument doc;
     DeserializationError error = deserializeJson(doc, response_stream, DeserializationOption::Filter(filter));
@@ -157,12 +184,16 @@ bool StockChart::fetchPriceAndChg() {
         return false;
     }
 
-    float price = doc["chart"]["result"][0]["meta"]["regularMarketPrice"];
-    float chg = doc["chart"]["result"][0]["meta"]["regularMarketChangePercent"];
+    float price = doc["chart"]["result"][0]["meta"]["fulldayPrice"];
+    float chg = doc["chart"]["result"][0]["meta"]["fulldayChangePercent"];
 
     curr_active_stock_meta_.price_ = price;
     curr_active_stock_meta_.change_ = chg;
     color_ = (curr_active_stock_meta_.change_ >= 0) ? ST7735_GREEN : ST7735_RED;
+
+    Serial.println(__LINE__);
+    Serial.println(String(price));
+    Serial.println(String(chg));
 
     http.end();
 
@@ -175,8 +206,11 @@ bool StockChart::fetchFullData() {
     unsigned long full_test_start = millis();
 
     // We decide not implementing incremental update...
-    String url = "https://query1.finance.yahoo.com/v8/finance/chart/";
-    url += symbols_[curr_active_symbol_] + "?range=1d&interval=1m&indicators=close";
+    char url[128];
+    snprintf(url, sizeof(url),
+             "https://query1.finance.yahoo.com/v8/finance/chart/"
+             "%s?range=1d&interval=1m&indicators=close",
+             symbols_[curr_active_symbol_]);
 
     http.begin(client, url);
     http.setUserAgent("MouseOS/1.0");
@@ -206,8 +240,8 @@ bool StockChart::fetchFullData() {
 
     JsonDocument filter;
     filter["chart"]["result"][0]["indicators"]["quote"][0]["close"] = true;
-    filter["chart"]["result"][0]["meta"]["regularMarketPrice"] = true;
-    filter["chart"]["result"][0]["meta"]["regularMarketChangePercent"] = true;
+    filter["chart"]["result"][0]["meta"]["fulldayPrice"] = true;
+    filter["chart"]["result"][0]["meta"]["fulldayChangePercent"] = true;
 
     JsonDocument doc;
     DeserializationError error = deserializeJson(doc, response_stream, DeserializationOption::Filter(filter));
@@ -223,8 +257,9 @@ bool StockChart::fetchFullData() {
     }
 
     JsonArray prices_json_arrry = doc["chart"]["result"][0]["indicators"]["quote"][0]["close"];
-    float price = doc["chart"]["result"][0]["meta"]["regularMarketPrice"];
-    float chg = doc["chart"]["result"][0]["meta"]["regularMarketChangePercent"];
+    float price = doc["chart"]["result"][0]["meta"]["fulldayPrice"];
+    float chg = doc["chart"]["result"][0]["meta"]["fulldayChangePercent"];
+
 
     curr_active_stock_meta_.price_ = price;
     curr_active_stock_meta_.change_ = chg;
@@ -238,11 +273,19 @@ bool StockChart::fetchFullData() {
         return false;
     }
 
-    for (size_t i = 0; i < prices_json_arrry.size() - 1; ++i) {
-        if (prices_json_arrry[i].isNull()) {
+    size_t i = 0;
+    size_t n = prices_json_arrry.size();
+    for (const auto& price : prices_json_arrry) {
+        if (i == n - 1) {
+            break;
+        }
+        if (price.isNull()) {
+            ++i;
             continue;
         }
-        curr_active_prices_.push_back(prices_json_arrry[i]);
+        
+        curr_active_prices_.push_back(price);
+        ++i;
     }
 
     Serial.println("There are " + String(prices_json_arrry.size()) + " items in JsonArray");
@@ -307,7 +350,11 @@ void StockChart::renderIndicators(Display& display) {
 
     left_symbol_indicator.render(display);
     right_symbol_indicator.render(display);
+}
 
+void StockChart::renderArrows(Display& display) {
+    display.getDisplay().fillTriangle(5, 121, 10, 119, 10, 123, ST7735_GRAY);
+    display.getDisplay().fillTriangle(155, 121, 150, 119, 150, 123, ST7735_GRAY);
 }
 
 void StockChart::printErrorCollection() {

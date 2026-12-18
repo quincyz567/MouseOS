@@ -14,6 +14,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include "../ui/view.h"
+#include <Adafruit_GFX.h>
 
 struct StockData {
     float price_ = 0.0;
@@ -31,6 +32,8 @@ enum class ErrorType {
 
 class StockChart : public App {
   public:
+    StockChart();
+
     StockChart(const std::vector<String>& symbol);
 
     void start(AppContext& context) override;
@@ -42,6 +45,16 @@ class StockChart : public App {
     void renderActivePriceAndChg(Display& display);
 
     void switchSymbol(Display& display, bool left);
+
+
+
+    void renderScreenshot(Display& display) override ;
+
+    void prepareScreenshot() override;
+    
+    void finishScreenshot() override;
+
+    
 
     // TEST MODULE
     void printErrorCollection();
@@ -59,8 +72,12 @@ class StockChart : public App {
 
     void renderIndicators(Display& display);
 
+    void renderArrows(Display& display);
+
   private:
-    std::vector<String> symbols_;
+
+    static constexpr std::array<const char*, 9> symbols_ = {"QQQM", "MSFT", 
+        "NVDA", "MU", "AVGO", "MCD", "NFLX", "GOOG", "AMZN"};
 
     StockData curr_active_stock_meta_;
 
@@ -69,7 +86,7 @@ class StockChart : public App {
     int8_t curr_active_symbol_ = 0;
 
     uint32_t last_min_time = 0;
-    uint32_t last_30_time = 0;
+    uint32_t last_price_time = 0;
 
     uint16_t color_ = ST7735_ORANGE;
 

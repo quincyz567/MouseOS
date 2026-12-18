@@ -2,6 +2,7 @@
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
+#include "src/drivers/display_driver.h"
 #include "src/drivers/joystick.h"
 #include "src/drivers/wifi.h"
 #include "src/service/time_service.h"
@@ -19,13 +20,15 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 #include <time.h>
+#include "src/app/app_manager.h"
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
 constexpr uint32_t kBaud = 115200;
 constexpr uint8_t kMazeBlockSize = 8;
 
-Display display;
+DisplayDriver tft_driver;
+Display display(tft_driver.getTFT());
 Joystick joy;
 Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
@@ -41,9 +44,10 @@ AppContext app_context{
 
 static bool comboActive = false;
 
-std::vector<String> symbols_{"QQQM", "MSFT", "NVDA", "MU", "AVGO", "MCD", "NFLX", "GOOG", "AMZN"};
 
-StockChart stock_chart(symbols_);
+AppManager app_manager(app_context);
+
+StockChart stock_chart;
 Clock clock_app;
 
 /*
@@ -192,7 +196,7 @@ void setup() {
     Serial.println("========== MouseOS Booting ==========");
 
     wifi.init();
-    display.init();
+    tft_driver.init();
     buttonA.init();
     buttonB.init();
     joy.init();
@@ -228,8 +232,11 @@ void setup() {
 
     Serial.println(__LINE__);
 
-    clock_app.start(app_context);
-    stock_chart.start(app_context);
+    app_manager.startApp(clock_app, app_context);
+    app_manager.startApp(stock_chart, app_context);
+
+    // clock_app.start(app_context);
+    // stock_chart.start(app_context);
     
 
     Serial.println(__LINE__);
@@ -249,8 +256,17 @@ void loop() {
 
     app_context.update();
 
-    stock_chart.run(app_context);
-    clock_app.run(app_context);
+    app_manager.run(app_context);
+
+    // stock_chart.run(app_context);
+    // clock_app.run(app_context);
+
+    if (buttonA.justReleased()) {
+        app_manager.screenshot();
+    }
+
+
+
 
     // Serial.println(__LINE__);
 
@@ -259,17 +275,17 @@ void loop() {
     // }
 
     // Works fine, brightness adjectment, temp comment out
-    if (buttonA.justReleased() && !comboActive)
-        display.setBrightness(display.getBrightness() + 0.25f);
-    if (buttonB.justReleased() && !comboActive)
-        display.setBrightness(display.getBrightness() - 0.25f);
-    if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
-        comboActive = true;
-        display.switchScreenState();
-    }
-    if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
-        comboActive = false;
-    }
+    // if (buttonA.justReleased() && !comboActive)
+    //     tft_driver.setBrightness(tft_driver.getBrightness() + 0.25f);
+    // if (buttonB.justReleased() && !comboActive)
+    //     tft_driver.setBrightness(tft_driver.getBrightness() - 0.25f);
+    // if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
+    //     comboActive = true;
+    //     tft_driver.switchScreenState();
+    // }
+    // if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
+    //     comboActive = false;
+    // }
 
     // Serial.println(__LINE__);
 

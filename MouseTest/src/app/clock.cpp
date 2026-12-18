@@ -23,3 +23,11 @@ void Clock::renderClock(Display& display) {
     clock_view.setText(clock_array);
     clock_view.render(display);
 }
+
+void Clock::renderScreenshot(Display& display) {
+    renderClock(display);
+}
+
+void Clock::prepareScreenshot() {}
+    
+void Clock::finishScreenshot() {}

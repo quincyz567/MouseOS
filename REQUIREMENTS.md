@@ -44,9 +44,54 @@ Remote video streaming display
 
 Thermal Imaging
 
-Screenshot
+Screenshot: Using unified AppManager to create a temp canvas and pass that as reference to render functions for each app, temporarily stop all tasks. Find a tiny PNG encoding module
 
 Refactor display driver to support RGB666
+
+
+==============================================
+
+Just before we release resource (mainly tcp): 
+===============MEM INFO===============
+Heap_Total:     176184
+Heap_Remain:    32404
+Heap_Usage:     81.61%
+Heap_Min:       12404
+Heap_Max_Chunk: 15860
+CPU_Freq:       240
+=============MEM INFO END=============
+After we release resource: 
+===============MEM INFO===============
+Heap_Total:     176184
+Heap_Remain:    68384
+Heap_Usage:     61.19%
+Heap_Min:       12404
+Heap_Max_Chunk: 51188
+CPU_Freq:       240
+=============MEM INFO END=============
+
+
+Just before we release resource (mainly tcp): 
+===============MEM INFO===============
+Heap_Total:     176184
+Heap_Remain:    32468
+Heap_Usage:     81.57%
+Heap_Min:       10996
+Heap_Max_Chunk: 16372
+CPU_Freq:       240
+=============MEM INFO END=============
+After we release resource: 
+===============MEM INFO===============
+Heap_Total:     176184
+Heap_Remain:    68448
+Heap_Usage:     61.15%
+Heap_Min:       10996
+Heap_Max_Chunk: 51188
+CPU_Freq:       240
+=============MEM INFO END=============
+
+
+
 
 
 ==============================================
