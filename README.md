@@ -2,6 +2,8 @@
 
 This is a lightweight ESP32 development project with several lightweight apps.
 
+Special thanks to Milo Yip for developing svpng, a minimalistic PNG encoder that inspired and enabled MouseOS's RGB565 screenshot export.
+
 Features:
 
 1. Real-time stock price chart
