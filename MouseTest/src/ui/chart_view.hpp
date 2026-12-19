@@ -12,27 +12,27 @@ inline constexpr size_t N = 390;
 template <typename T>
 class ChartView : public View {
   public:
-    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint8_t dash_gap,
-              uint8_t up_down_padding, uint8_t left_right_padding)
+    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+              uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : ChartView(x0, y0, 159, 127,
-                    true, color, dash_gap,
-                    up_down_padding, left_right_padding) {}
+                    true, color, bgColor, dash_gap,
+                    up_down_padding, left_right_padding, data) {}
 
     ChartView(uint8_t x0, uint8_t y0,
-              uint8_t x1, uint8_t y1, uint16_t color, uint8_t dash_gap,
-              uint8_t up_down_padding, uint8_t left_right_padding)
+              uint8_t x1, uint8_t y1, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+              uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : ChartView(x0, y0, x1, y1,
-                    true, color, dash_gap,
-                    up_down_padding, left_right_padding) {};
+                    true, color, bgColor, dash_gap,
+                    up_down_padding, left_right_padding, data) {};
 
     ChartView(uint8_t x0, uint8_t y0,
               uint8_t x1, uint8_t y1,
-              bool isVisible, uint16_t color, uint8_t dash_gap,
-              uint8_t up_down_padding, uint8_t left_right_padding)
+              bool isVisible, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+              uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : View(x0, y0, x1, y1,
                up_down_padding, left_right_padding,
                isVisible),
-          color_(color), dash_gap_(dash_gap) {};
+          color_(color), bgColor_(bgColor), dash_gap_(dash_gap), data_(data) {};
 
     void setColor(uint16_t color) {
         color_ = color;
@@ -46,9 +46,9 @@ class ChartView : public View {
     }
 
 
-    void render(Display& display, const std::vector<T>& data) {
+    void render(Display& display) {
 
-        if (data.empty()) {
+        if (data_.empty()) {
             Serial.println("Fucking empty data!");
             return;
         }
@@ -75,13 +75,13 @@ class ChartView : public View {
         Serial.println(__LINE__);
 
 
-        auto [minIt, maxIt] = std::minmax_element(data.begin(), data.end());
+        auto [minIt, maxIt] = std::minmax_element(data_.begin(), data_.end());
         currMin_ = *minIt;
         currMax_ = *maxIt;
 
         Serial.println(__LINE__);
 
-        renderHelper(display, data);
+        renderHelper(display);
     }
 
 
@@ -134,7 +134,7 @@ class ChartView : public View {
 
 
     void clearChart(Display& display) {
-        display.clearRegion(x_ + 1, y_ + 1, x_end_ - x_ + 1, y_end_ - y_ + 1);
+        display.clearRegion(x_ + 1, y_ + 1, x_end_ - x_ + 1, y_end_ - y_ + 1, bgColor_);
     }
 
   private:
@@ -147,10 +147,10 @@ class ChartView : public View {
     */
 
     // Helper function: render chart based on data stored in history
-    void renderHelper(Display& display, const std::vector<T>& data) {
+    void renderHelper(Display& display) {
 
-        for (size_t i = 0; i < data.size(); ++i) {
-            const T& curr_data = data[i];
+        for (size_t i = 0; i < data_.size(); ++i) {
+            const T& curr_data = data_[i];
 
             float norm = (currMax_ == currMin_) ? (1) : 1 - (curr_data - currMin_) * 1.0f / (currMax_ - currMin_);
             uint8_t scaled = y_ + 1 + up_down_padding_ + norm * (y_end_ - y_ - 2 - 2 * up_down_padding_);
@@ -167,15 +167,16 @@ class ChartView : public View {
 
             prevScaled_ = scaled;
         }
-        rendered_count_ = data.size();
+        rendered_count_ = data_.size();
     }
 
   private:
-    uint16_t color_;
+
+    uint16_t color_ = ST7735_WHITE;
+
+    uint8_t bgColor_ = ST7735_BLACK;
 
     uint8_t dash_gap_;
-
-    // std::vector<T> history_;
 
     T currMax_;
     T currMin_;
@@ -183,4 +184,8 @@ class ChartView : public View {
     size_t rendered_count_ = 0;
 
     uint8_t prevScaled_ = 0;
+
+    const std::vector<T>& data_;
+
+    
 };

@@ -100,7 +100,7 @@ class StockChart : public App {
 
     TextView right_symbol_indicator{118, 1, ST7735_GRAY, View::Alignment::RIGHT, -15};
 
-    ChartView<float> chart{5, 35, 154, 114, color_, 20, 8, 1};
+    ChartView<float> chart{5, 35, 154, 114, color_, ST7735_BLACK, 20, 8, 1, curr_active_prices_};
 
     NetworkClientSecure client;
 

@@ -44,19 +44,20 @@ void TextView::setAlignment(Alignment aln) {
     aln_ = aln;
 }
 
-void TextView::setText(const String& text) {
-    text_ = text;
-}
 
 void TextView::setColor(uint16_t color) {
     color_ = color;
 }
 
-void TextView::clear(Display& display) {
-    display.clearRegion(bound_.x1, bound_.y1, bound_.w, bound_.h);
+void TextView::setBgColor(uint16_t color) {
+    bgColor_ = color;
 }
 
-void TextView::render(Display& display) {
+void TextView::clear(Display& display) {
+    display.clearRegion(bound_.x1, bound_.y1, bound_.w, bound_.h, bgColor_);
+}
+
+void TextView::render(Display& display, const String& text) {
     if (!isVisible_)
         return;
 
@@ -77,13 +78,13 @@ void TextView::render(Display& display) {
         }
 
         case Alignment::CENTER: {
-            display.getDisplay().getTextBounds(text_, 0, 0, &measurement.x1, &measurement.y1, &measurement.w, &measurement.h);
+            display.getDisplay().getTextBounds(text, 0, 0, &measurement.x1, &measurement.y1, &measurement.w, &measurement.h);
             starting_x = ((display.getWidth() - measurement.w) / 2) + x_offset_ + textSize_;
             break;
         }
 
         case Alignment::RIGHT: {
-            display.getDisplay().getTextBounds(text_, 0, 0, &measurement.x1, &measurement.y1, &measurement.w, &measurement.h);
+            display.getDisplay().getTextBounds(text, 0, 0, &measurement.x1, &measurement.y1, &measurement.w, &measurement.h);
             starting_x = display.getWidth() - measurement.w + x_offset_ + textSize_;
             break;
         }
@@ -97,7 +98,8 @@ void TextView::render(Display& display) {
 
     
 
-    display.getDisplay().getTextBounds(text_, starting_x, y_, &bound_.x1, &bound_.y1, &bound_.w, &bound_.h);
+    display.getDisplay().getTextBounds(text, starting_x, y_, &bound_.x1, &bound_.y1, &bound_.w, &bound_.h);
 
-    d.print(text_);
+    d.print(text);
+    
 }

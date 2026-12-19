@@ -40,9 +40,11 @@ class TextView : public View {
 
     void setColor(uint16_t color);
 
+    void setBgColor(uint16_t color);
+
     void clear(Display& display);
 
-    void render(Display& display);
+    void render(Display& display, const String& text);
 
   private:
     uint16_t color_;
@@ -52,8 +54,6 @@ class TextView : public View {
     uint8_t textSize_;
 
     bool textWrap_;
-
-    String text_;
 
     TextBound bound_;
 

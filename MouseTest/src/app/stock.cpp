@@ -13,7 +13,7 @@
 #include <StreamUtils.h>
 
 StockChart::StockChart() {
-    curr_active_prices_.reserve(395);
+    curr_active_prices_.reserve(393);
 
     client.setInsecure();
     http.useHTTP10(false);
@@ -316,40 +316,32 @@ void StockChart::renderChart(Display& display) {
 
     Serial.println(__LINE__);
 
-    chart.render(display, curr_active_prices_);
+    chart.render(display);
 
     Serial.println(__LINE__);
 }
 
 void StockChart::renderSymbol(Display& display) {
-    symbol_view.setText(symbols_[curr_active_symbol_]);
     // symbol_view.setColor(color_);
-    symbol_view.render(display);
+    symbol_view.render(display, symbols_[curr_active_symbol_]);
 }
 
 void StockChart::renderCurrPriceAndChg(Display& display) {
     float change = curr_active_stock_meta_.change_;
 
-    price_view.setText('$' + String(curr_active_stock_meta_.price_));
-
-    chg_view.setText((change > 0 ? "+" : "") + String(change) + '%');
-
     // price_view.setColor(color_);
     chg_view.setColor(color_);
 
-    price_view.render(display);
-    chg_view.render(display);
+    price_view.render(display, '$' + String(curr_active_stock_meta_.price_));
+    chg_view.render(display, (change > 0 ? "+" : "") + String(change) + '%');
 }
 
 void StockChart::renderIndicators(Display& display) {
     int8_t prev_idx = (curr_active_symbol_ - 1 + symbols_.size()) % symbols_.size();
     int8_t next_idx = (curr_active_symbol_ + 1) % symbols_.size();
 
-    left_symbol_indicator.setText(symbols_[prev_idx]);
-    right_symbol_indicator.setText(symbols_[next_idx]);
-
-    left_symbol_indicator.render(display);
-    right_symbol_indicator.render(display);
+    left_symbol_indicator.render(display, symbols_[prev_idx]);
+    right_symbol_indicator.render(display, symbols_[next_idx]);
 }
 
 void StockChart::renderArrows(Display& display) {

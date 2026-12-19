@@ -49,6 +49,8 @@
 #define ST7735_MAGENTA ST77XX_MAGENTA
 #define ST7735_YELLOW ST77XX_YELLOW
 #define ST7735_ORANGE ST77XX_ORANGE
+#define BIOS_BLUE 0x0010
+#define BIOS_RED 0xA040
 
 /// Subclass of ST77XX for ST7735B and ST7735R TFT Drivers:
 class Adafruit_ST7735 : public Adafruit_ST77xx {

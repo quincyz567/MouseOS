@@ -21,11 +21,18 @@
 #include <esp_rom_sys.h>
 #include <time.h>
 #include "src/app/app_manager.h"
+#include "src/ui/selection_view.h"
+
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
 constexpr uint32_t kBaud = 115200;
 constexpr uint8_t kMazeBlockSize = 8;
+
+std::vector<String> items_{
+    "AAA", "BBB", "CCC",
+    "DDD", "EEE", "FFF"
+};
 
 DisplayDriver tft_driver;
 Display display(tft_driver.getTFT());
@@ -46,6 +53,8 @@ static bool comboActive = false;
 
 
 AppManager app_manager(app_context);
+
+SelectionView app_selection(10, 10, 150, 118, true, 9, items_);
 
 StockChart stock_chart;
 Clock clock_app;
@@ -232,12 +241,13 @@ void setup() {
 
     Serial.println(__LINE__);
 
-    app_manager.startApp(clock_app, app_context);
-    app_manager.startApp(stock_chart, app_context);
+    display.getDisplay().fillScreen(BIOS_BLUE);
 
-    // clock_app.start(app_context);
-    // stock_chart.start(app_context);
+    app_manager.startApp(clock_app, app_context);
+    // app_manager.startApp(stock_chart, app_context);
     
+
+    app_selection.render(display);
 
     Serial.println(__LINE__);
 
@@ -264,6 +274,13 @@ void loop() {
     if (buttonA.justReleased()) {
         app_manager.screenshot();
     }
+
+    if (joy.toDown()) {
+        app_selection.moveDown(display);
+    } else if (joy.toUp()) {
+        app_selection.moveUp(display);
+    }
+
 
 
 

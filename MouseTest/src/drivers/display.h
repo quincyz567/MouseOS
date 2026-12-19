@@ -9,7 +9,7 @@ class Display {
 
     Adafruit_GFX& getDisplay() { return display_; }
 
-    void clearRegion(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h);
+    void clearRegion(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h, uint8_t bgColor);
 
     uint8_t getWidth() const { return display_.width(); }
     uint8_t getHeight() const { return display_.height(); }

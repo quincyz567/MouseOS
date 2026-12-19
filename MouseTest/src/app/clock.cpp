@@ -20,8 +20,7 @@ void Clock::updateTime(AppContext& context) {
 }
 
 void Clock::renderClock(Display& display) {
-    clock_view.setText(clock_array);
-    clock_view.render(display);
+    clock_view.render(display, clock_array);
 }
 
 void Clock::renderScreenshot(Display& display) {
