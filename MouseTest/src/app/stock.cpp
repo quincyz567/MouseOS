@@ -12,15 +12,14 @@
 #include <NetworkClientSecure.h>
 #include <StreamUtils.h>
 
-StockChart::StockChart() {
-    curr_active_prices_.reserve(393);
-
+StockChart::StockChart() : App("Stock") {
     client.setInsecure();
-    http.useHTTP10(false);
     http.setReuse(true);
 }
 
 void StockChart::start(AppContext& context) {
+    curr_active_prices_.reserve(393);
+
     renderActiveSymbol(context.display);
     renderArrows(context.display);
 }
@@ -46,6 +45,29 @@ void StockChart::run(AppContext& context) {
         renderActivePriceAndChg(context.display);
     }
 }
+
+ void StockChart::stop(AppContext& context) {
+    context.display.getDisplay().fillScreen(BIOS_BLUE);
+
+    http.end();
+    client.stop();
+    
+    std::vector<float>().swap(curr_active_prices_);
+
+    curr_active_stock_meta_.clear();
+
+    curr_active_symbol_ = 0;
+    last_min_time = 0;
+    last_price_time = 0;
+
+    color_ = ST7735_ORANGE;
+
+    decltype(error_collection){}.swap(error_collection);
+    decltype(other_json_error){}.swap(other_json_error);
+ }
+
+
+
 
 void StockChart::renderActivePriceAndChg(Display& display) {
 

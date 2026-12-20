@@ -4,12 +4,13 @@
 #include <Arduino.h>
 #include <vector>
 
+template <typename Container>
 class SelectionView : public View {
   public:
     SelectionView(uint8_t x, uint8_t y,
                   uint8_t x_end, uint8_t y_end,
                   bool large_font_,
-                  uint8_t items_gap, const std::vector<String>& items);
+                  uint8_t items_gap, const Container& items);
 
     void renderArrow(Display& display);
 
@@ -21,7 +22,7 @@ class SelectionView : public View {
 
     void moveDown(Display& display);
 
-    uint8_t getSelection();
+    uint8_t getSelection() const ;
 
     void screenshot();
 
@@ -39,7 +40,7 @@ class SelectionView : public View {
 
     uint8_t items_gap_ = 5;
 
-    const std::vector<String>& items_;
+    const Container& items_;
 
     std::vector<TextView> text_views_;
 
@@ -51,3 +52,5 @@ class SelectionView : public View {
 
     uint8_t curr_page_ = 0;
 };
+
+#include "selection_view.hpp"

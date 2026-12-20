@@ -1,23 +1,36 @@
 #include "app_manager.h"
+#include "../drivers/png_encoder.h"
 #include "../utility.h"
 #include "app.h"
 #include "app_context.h"
 #include <Adafruit_GFX.h>
 #include <vector>
-#include "../drivers/png_encoder.h"
 
+#include "clock.h"
+#include "menu.h"
 
-AppManager::AppManager(AppContext& app_context) : app_context_(app_context) {}
+AppManager::AppManager(AppContext& app_context, Menu& menu, Clock& clock_app)
+    : app_context_(app_context), menu_(menu), clock_app_(clock_app), active_apps_(&menu) {}
 
+void AppManager::startApp(App& app) {
+    active_apps_ = &app;
+    active_apps_->start(app_context_);
+    clock_app_.start(app_context_);
+}
+
+void AppManager::run() {
+    active_apps_->run(app_context_);
+    clock_app_.run(app_context_);
+}
 
 void AppManager::screenshot() {
 
     // We get ram details and release resources
     // Serial.println("Just before we release resource (mainly tcp): ");
     // printMemInfo();
-    for (const auto& app : active_apps_) {
-        app->prepareScreenshot();
-    }
+
+    active_apps_->prepareScreenshot();
+    clock_app_.prepareScreenshot();
 
     // Check if resource releasing is effective lol
     // Serial.println("After we release resource: ");
@@ -33,9 +46,8 @@ void AppManager::screenshot() {
             Display canvas_display(canvas);
 
             // Render screenshot
-            for (const auto& app : active_apps_) {
-                app->renderScreenshot(canvas_display);
-            }
+            active_apps_->renderScreenshot(canvas_display);
+            clock_app_.renderScreenshot(canvas_display);
 
             // TEST: REMOVE BEFORE DEPLOY
             // app_context_.display.clearRegion(0, 0, 160, 128);
@@ -43,29 +55,37 @@ void AppManager::screenshot() {
             // app_context_.display.getDisplay().drawRGBBitmap(0, 0, canvas.getBuffer(), canvas.width(), canvas.height());
             // delay(10000);
 
-
-
             // Export to PNG format
             svpng(Serial, 160, 128, canvas.getBuffer(), 0);
         }
-
-        
     }
 
     // We are done!
 
-    for (const auto& app : active_apps_) {
-        app->finishScreenshot();
-    }
+    active_apps_->finishScreenshot();
+    clock_app_.finishScreenshot();
 }
 
-void AppManager::run(AppContext& app_context) {
-    for (const auto& app : active_apps_) {
-        app->run(app_context);
-    }
+bool AppManager::in_menu() {
+    return active_apps_ == &menu_;
 }
 
-void AppManager::startApp(App& app, AppContext& app_context) {
-    active_apps_.push_back(&app);
-    app.start(app_context);
+void AppManager::switch_app(App& app) {
+    active_apps_ = &app;
+}
+
+void AppManager::clear_active_app() {
+    active_apps_->stop(app_context_);
+}
+
+void AppManager::renderClock(Display& display) {
+    clock_app_.renderClock(display);
+}
+
+void AppManager::clearDisplay(Display& display) {
+    display.clearRegion(0, 0, 160, 128, BIOS_BLUE);
+}
+
+const char* AppManager::getActiveAppName() const {
+    return active_apps_ -> get_app_name();
 }

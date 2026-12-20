@@ -1,22 +1,39 @@
 #pragma once
-#include <vector>
 #include "app.h"
 #include "app_context.h"
-
-
+#include "clock.h"
+#include "menu.h"
+#include <vector>
 
 class AppManager {
-    public:
-        AppManager(AppContext& app_context);
+  public:
+    AppManager(AppContext& app_context, Menu& menu, Clock& clock_app);
 
-        void screenshot();
+    void startApp(App& app);
 
-        void run(AppContext& app_context);
+    void run();
 
-        void startApp(App& app, AppContext& app_context);
+    void screenshot();
 
-    private:
-        std::vector<App*> active_apps_;
+    bool in_menu();
 
-        AppContext& app_context_;
+    void switch_app(App& app);
+
+    void clear_active_app();
+
+    void renderClock(Display& display);
+
+    void clearDisplay(Display& display);
+
+    // ONLY USED FOR DEBUGGING
+    const char* getActiveAppName() const ;
+
+  private:
+    AppContext& app_context_;
+
+    Menu& menu_;
+
+    Clock& clock_app_;
+
+    App* active_apps_;
 };

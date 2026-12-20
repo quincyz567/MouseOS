@@ -1,4 +1,6 @@
+#include "src/app/app_manager.h"
 #include "src/app/clock.h"
+#include "src/app/menu.h"
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
@@ -20,19 +22,11 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 #include <time.h>
-#include "src/app/app_manager.h"
-#include "src/ui/selection_view.h"
-
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
 constexpr uint32_t kBaud = 115200;
 constexpr uint8_t kMazeBlockSize = 8;
-
-std::vector<String> items_{
-    "AAA", "BBB", "CCC",
-    "DDD", "EEE", "FFF"
-};
 
 DisplayDriver tft_driver;
 Display display(tft_driver.getTFT());
@@ -49,15 +43,14 @@ AppContext app_context{
     0,
     0};
 
-static bool comboActive = false;
+// static bool comboActive = false;
 
+StockChart stock_chart_;
+Clock clock_app_;
 
-AppManager app_manager(app_context);
+Menu menu_({&stock_chart_});
 
-SelectionView app_selection(10, 10, 150, 118, true, 9, items_);
-
-StockChart stock_chart;
-Clock clock_app;
+AppManager app_manager(app_context, menu_, clock_app_);
 
 /*
 void allocationFailed(size_t size,
@@ -243,14 +236,6 @@ void setup() {
 
     display.getDisplay().fillScreen(BIOS_BLUE);
 
-    app_manager.startApp(clock_app, app_context);
-    // app_manager.startApp(stock_chart, app_context);
-    
-
-    app_selection.render(display);
-
-    Serial.println(__LINE__);
-
     // display.getDisplay().fillScreen(0xedeb);
 
     // for (uint8_t i = 0; i < display.getHeight(); i += kMazeBlockSize) {
@@ -260,30 +245,56 @@ void setup() {
     // for (uint8_t i = 0; i < display.getWidth(); i += kMazeBlockSize) {
     //     display.getDisplay().drawFastVLine(i, 0, display.getHeight(), 0x838A);
     // }
+
+    //============================================================
+
+
+
+
+    
+
+    app_manager.startApp(menu_);
+
 }
 
 void loop() {
 
+    Serial.println(app_manager.getActiveAppName());
+
     app_context.update();
 
-    app_manager.run(app_context);
+    app_manager.run();
 
-    // stock_chart.run(app_context);
-    // clock_app.run(app_context);
+    // Start the app we want
+    if (app_manager.in_menu() && app_context.buttonA.justReleased()) {
 
-    if (buttonA.justReleased()) {
-        app_manager.screenshot();
+
+        App* selectedApp = menu_.getSelectedApp();
+        if (selectedApp != nullptr) {
+            app_manager.clearDisplay(app_context.display);
+            app_manager.renderClock(app_context.display);
+
+            app_manager.switch_app(*selectedApp);
+            app_manager.startApp(*selectedApp);
+        }
+        
+    } else if (!app_manager.in_menu() && app_context.buttonB.justReleased()) {
+
+        app_manager.clear_active_app();
+
+        app_manager.renderClock(app_context.display);
+
+        
+        app_manager.switch_app(menu_);
+
+        app_manager.startApp(menu_);
     }
 
-    if (joy.toDown()) {
-        app_selection.moveDown(display);
-    } else if (joy.toUp()) {
-        app_selection.moveUp(display);
-    }
+    // if (buttonA.justReleased()) {
+    //     app_manager.screenshot();
+    // }
 
-
-
-
+    // ===========================================================
 
     // Serial.println(__LINE__);
 

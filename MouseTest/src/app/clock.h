@@ -7,7 +7,7 @@
 
 class Clock : public App {
   public:
-    Clock() = default;
+    Clock();
 
     void start(AppContext& context) override;
 

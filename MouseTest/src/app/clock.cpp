@@ -1,7 +1,7 @@
 #include "clock.h"
 #include "../service/time_service.h"
 
-
+Clock::Clock() : App("Clock") {}
 
 void Clock::start(AppContext& context) {
     updateTime(context);
