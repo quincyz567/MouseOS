@@ -10,6 +10,8 @@
 #include "src/service/time_service.h"
 #include "src/ui/chart_view.hpp"
 #include "src/ui/text_view.h"
+#include "src/ui/widgets/clock_widget.hpp"
+#include "src/ui/widgets/battery_widget.hpp"
 #include "src/utility.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -35,7 +37,7 @@ Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
 Wifi wifi;
 
-AppContext app_context{
+AppContext app_context_{
     display,
     joy,
     buttonA,
@@ -46,11 +48,16 @@ AppContext app_context{
 static bool comboActive = false;
 
 StockChart stock_chart_;
-Clock clock_app_;
+
+// Widgets
+ClockWidget clock_widget_;
+
+
+// Clock clock_app_;
 
 Menu menu_({&stock_chart_});
 
-AppManager app_manager(app_context, menu_, clock_app_);
+AppManager app_manager_(app_context_, menu_, {&clock_widget_});
 
 /*
 void allocationFailed(size_t size,
@@ -250,7 +257,7 @@ void setup() {
 
 
     
-    app_manager.startApp(menu_);
+    app_manager_.startApp(menu_);
 
 
 
@@ -260,26 +267,26 @@ void loop() {
 
     // Serial.println(app_manager.getActiveAppName());
 
-    app_context.update();
+    app_context_.update();
 
-    app_manager.run();
+    app_manager_.run();
 
     // Start the app we want
-    if (app_manager.in_menu() && app_context.buttonA.justReleased() && !comboActive) {
+    if (app_manager_.in_menu() && app_context_.buttonA.justReleased() && !comboActive) {
 
         App* selectedApp = menu_.getSelectedApp();
         if (selectedApp != nullptr) {
-            app_manager.startApp(*selectedApp);
+            app_manager_.startApp(*selectedApp);
         }
         
-    } else if (!app_manager.in_menu() && app_context.buttonB.justReleased() && !comboActive) {
-        app_manager.startApp(menu_);
+    } else if (!app_manager_.in_menu() && app_context_.buttonB.justReleased() && !comboActive) {
+        app_manager_.startApp(menu_);
     }
 
 
     if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
         comboActive = true;
-        app_manager.screenshot();
+        app_manager_.screenshot();
     }
     if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
         comboActive = false;

@@ -1,4 +1,7 @@
 #pragma once
+#include "../ui/widgets/battery_widget.hpp"
+#include "../ui/widgets/clock_widget.hpp"
+#include "../ui/widgets/widget.h"
 #include "app.h"
 #include "app_context.h"
 #include "clock.h"
@@ -7,7 +10,9 @@
 
 class AppManager {
   public:
-    AppManager(AppContext& app_context, Menu& menu, Clock& clock_app);
+    AppManager(AppContext& app_context,
+               Menu& menu,
+               const std::array<Widget*, 1>& widgets);
 
     void startApp(App& app);
 
@@ -21,19 +26,20 @@ class AppManager {
 
     void clear_active_app();
 
-    void renderClock(Display& display);
+    void renderWidget(Display& display);
 
     void clearDisplay(Display& display, uint16_t bgColor);
 
     // ONLY USED FOR DEBUGGING
-    const char* getActiveAppName() const ;
+    const char* getActiveAppName() const;
 
   private:
     AppContext& app_context_;
 
     Menu& menu_;
 
-    Clock& clock_app_;
+    std::array<Widget*, 1> widgets_;
 
     App* active_apps_;
+
 };

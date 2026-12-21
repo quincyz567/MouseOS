@@ -9,8 +9,8 @@
 #include "clock.h"
 #include "menu.h"
 
-AppManager::AppManager(AppContext& app_context, Menu& menu, Clock& clock_app)
-    : app_context_(app_context), menu_(menu), clock_app_(clock_app), active_apps_(&menu) {}
+AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 1>& widgets)
+    : app_context_(app_context), menu_(menu), widgets_(widgets), active_apps_(&menu) {}
 
 void AppManager::startApp(App& app) {
     clear_active_app();
@@ -19,12 +19,14 @@ void AppManager::startApp(App& app) {
     active_apps_ = &app;
     active_apps_->start(app_context_);
     // clock_app_.start(app_context_, app.getBgColor());
-    clock_app_.renderClock(app_context_.display, app.getBgColor());
+    renderWidget(app_context_.display);
 }
 
 void AppManager::run() {
     active_apps_->run(app_context_);
-    clock_app_.run(app_context_);
+    for (const auto& widget : widgets_) {
+        widget -> run(app_context_);
+    }
 }
 
 void AppManager::screenshot() {
@@ -34,7 +36,6 @@ void AppManager::screenshot() {
     // printMemInfo();
 
     active_apps_->prepareScreenshot();
-    clock_app_.prepareScreenshot();
 
     // Check if resource releasing is effective lol
     // Serial.println("After we release resource: ");
@@ -51,7 +52,10 @@ void AppManager::screenshot() {
 
             // Render screenshot
             active_apps_->renderScreenshot(canvas_display);
-            clock_app_.renderScreenshot(canvas_display);
+            for (const auto& widget : widgets_) {
+                widget -> renderScreenshot(canvas_display);
+            }
+            
 
             // TEST: REMOVE BEFORE DEPLOY
             // app_context_.display.clearRegion(0, 0, 160, 128);
@@ -67,7 +71,6 @@ void AppManager::screenshot() {
     // We are done!
 
     active_apps_->finishScreenshot();
-    clock_app_.finishScreenshot();
 }
 
 bool AppManager::in_menu() {
@@ -83,8 +86,10 @@ void AppManager::clear_active_app() {
     active_apps_->stop(app_context_);
 }
 
-void AppManager::renderClock(Display& display) {
-    clock_app_.renderClock(display, active_apps_->getBgColor());
+void AppManager::renderWidget(Display& display) {
+    for (const auto& widget : widgets_) {
+        widget -> render(display, active_apps_->getBgColor());
+    }
 }
 
 void AppManager::clearDisplay(Display& display, uint16_t bgColor) {

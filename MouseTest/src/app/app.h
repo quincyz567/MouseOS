@@ -12,7 +12,6 @@ class App {
     virtual void stop(AppContext& context) {}
 
     virtual void renderScreenshot(Display& display) = 0;
-
     virtual void prepareScreenshot() = 0;
     virtual void finishScreenshot() = 0;
 
