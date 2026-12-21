@@ -1,9 +1,10 @@
 #pragma once
+#include "../app/clock.h"
+#include "../app/stock.h"
+#include "../ui/selection_view.h"
+#include "../ui/view.h"
 #include "app.h"
 #include "app_context.h"
-#include "../ui/selection_view.h"
-#include "../app/stock.h"
-#include "../app/clock.h"
 #include <cstdint>
 
 class Menu : public App {
@@ -19,12 +20,19 @@ class Menu : public App {
     void finishScreenshot() override;
 
   private:
-
     static constexpr std::array<const char*, 6> apps_name_ = {
         "Stock", "Clock", "BakaCat",
         "Thermal", "Resource", "TBD"};
 
-    SelectionView<std::array<const char*, 6>> app_selection_{10, 10, 150, 118, true, 9, apps_name_};
+    SelectionView<std::array<const char*, 6>> app_selection_{20, 45, 150, 118,
+                                                             true, BIOS_BLUE, ST7735_RED,
+                                                             10, apps_name_};
 
     std::array<App*, 1> apps_;
+
+    TextView title_{7, 2, ST7735_WHITE, bgColor_, View::Alignment::LEFT, 7};
+
+    // TextView(uint8_t y, uint8_t size,
+    //          uint16_t color, uint16_t bgColor,
+    //          Alignment aln, int8_t x_offset);
 };

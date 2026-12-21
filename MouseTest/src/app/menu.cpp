@@ -1,11 +1,12 @@
 #include "menu.h"
 #include "app_context.h"
 
-Menu::Menu(const std::array<App*, 1>& apps) : App("Menu"), apps_(apps) {}
+Menu::Menu(const std::array<App*, 1>& apps) : App("Menu", BIOS_BLUE), apps_(apps) {}
 
 void Menu::start(AppContext& context) {
-    context.display.getDisplay().fillScreen(BIOS_BLUE);
     app_selection_.render(context.display);
+    title_.render(context.display, "MouseOS");
+    context.display.getDisplay().drawFastHLine(5, 30, 150, ST7735_WHITE);
 }
 
 void Menu::run(AppContext& context) {
@@ -25,7 +26,12 @@ App* Menu::getSelectedApp() {
 }
 
 
-void Menu::renderScreenshot(Display& display) {}
+void Menu::renderScreenshot(Display& display) {
+    display.clearRegion(0, 0, display.getWidth(), display.getHeight(), bgColor_);
+    app_selection_.render(display);
+    title_.render(display, "MouseOS");
+    display.getDisplay().drawFastHLine(5, 30, 150, ST7735_WHITE);
+}
 
 void Menu::prepareScreenshot() {}
 

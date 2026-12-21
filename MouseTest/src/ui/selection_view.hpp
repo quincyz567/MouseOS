@@ -5,20 +5,21 @@
 template <typename Container>
 SelectionView<Container>::SelectionView(uint8_t x, uint8_t y,
                              uint8_t x_end, uint8_t y_end,
-                             bool large_font_,
+                             bool large_font_, uint16_t bgColor, uint16_t selectedBgColor,
                              uint8_t items_gap, const Container& items)
     : View(x, y, x_end, y_end, true),
-      large_font_(large_font_), items_gap_(items_gap), items_(items) {
+      large_font_(large_font_), bgColor_(bgColor), selectedBgColor_(selectedBgColor), 
+      items_gap_(items_gap), items_(items) {
 
     uint8_t font_height = (large_font_ ? 16 : 8);
     page_capacity_ = (y_end - y_ + 1 + items_gap_) / (font_height + items_gap_);
 
     text_views_.reserve(page_capacity_);
     for (size_t i = 0; i < page_capacity_; ++i) {
-        text_views_.push_back(TextView(x_ + 10,
-                                       y_ + i * (font_height + items_gap_) + 10,
+        text_views_.push_back(TextView(x_,
+                                       y_ + i * (font_height + items_gap_),
                                        (large_font_ + 1),
-                                       ST7735_WHITE, BIOS_BLUE));
+                                       ST7735_WHITE, bgColor));
     }
 }
 
@@ -32,7 +33,7 @@ void SelectionView<Container>::screenshot() {
         Display canvas_display(canvas);
 
         // Render screenshot
-        canvas.fillScreen(BIOS_BLUE);
+        canvas.fillScreen(bgColor_);
         render(canvas_display);
 
 
@@ -98,7 +99,7 @@ void SelectionView<Container>::renderList(Display& display) {
 
     uint8_t i = 0;
     for (auto& text : text_views_) {
-        text.setBgColor(BIOS_BLUE);
+        text.setBgColor(bgColor_);
         if (curr_page_ * page_capacity_ + i >= items_.size()) {
             text.render(display, "");
         } else {
@@ -121,14 +122,14 @@ void SelectionView<Container>::updateBgColor(Display& display, bool is_up) {
 
 template <typename Container>
 void SelectionView<Container>::unSelect(Display& display, uint8_t idx) {
-    text_views_[idx].setBgColor(BIOS_BLUE);
+    text_views_[idx].setBgColor(bgColor_);
     text_views_[idx].render(display, items_[curr_page_ * page_capacity_ + idx]);
 }
 
 
 template <typename Container>
 void SelectionView<Container>::select(Display& display, uint8_t idx) {
-    text_views_[idx].setBgColor(BIOS_RED);
+    text_views_[idx].setBgColor(selectedBgColor_);
     text_views_[idx].render(display, items_[curr_page_ * page_capacity_ + idx]);
 }
 

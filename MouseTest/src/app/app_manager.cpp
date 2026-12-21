@@ -13,9 +13,13 @@ AppManager::AppManager(AppContext& app_context, Menu& menu, Clock& clock_app)
     : app_context_(app_context), menu_(menu), clock_app_(clock_app), active_apps_(&menu) {}
 
 void AppManager::startApp(App& app) {
+    clear_active_app();
+    clearDisplay(app_context_.display, app.getBgColor());
+
     active_apps_ = &app;
     active_apps_->start(app_context_);
-    clock_app_.start(app_context_);
+    // clock_app_.start(app_context_, app.getBgColor());
+    clock_app_.renderClock(app_context_.display, app.getBgColor());
 }
 
 void AppManager::run() {
@@ -70,6 +74,7 @@ bool AppManager::in_menu() {
     return active_apps_ == &menu_;
 }
 
+// We do not really use it separately, we have unify this function into startApp
 void AppManager::switch_app(App& app) {
     active_apps_ = &app;
 }
@@ -79,11 +84,11 @@ void AppManager::clear_active_app() {
 }
 
 void AppManager::renderClock(Display& display) {
-    clock_app_.renderClock(display);
+    clock_app_.renderClock(display, active_apps_->getBgColor());
 }
 
-void AppManager::clearDisplay(Display& display) {
-    display.clearRegion(0, 0, 160, 128, BIOS_BLUE);
+void AppManager::clearDisplay(Display& display, uint16_t bgColor) {
+    display.clearRegion(0, 0, 160, 128, bgColor);
 }
 
 const char* AppManager::getActiveAppName() const {

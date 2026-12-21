@@ -1,6 +1,14 @@
 import serial
 import struct
 import sys
+from pathlib import Path
+
+path = Path("screenshot.png")
+i = 1
+
+while path.exists():
+    path = Path(f"screenshot_{i}.png")
+    i += 1
 
 port = sys.argv[1]
 
@@ -36,7 +44,7 @@ while True:
         break
 
 # 逐个接收 PNG Chunk
-with open("screenshot.png", "wb") as f:
+with open(path, "wb") as f:
     f.write(signature)
 
     while True:

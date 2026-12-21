@@ -23,7 +23,7 @@ class AppManager {
 
     void renderClock(Display& display);
 
-    void clearDisplay(Display& display);
+    void clearDisplay(Display& display, uint16_t bgColor);
 
     // ONLY USED FOR DEBUGGING
     const char* getActiveAppName() const ;

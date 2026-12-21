@@ -12,14 +12,14 @@ inline constexpr size_t N = 390;
 template <typename T>
 class ChartView : public View {
   public:
-    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+    ChartView(uint8_t x0, uint8_t y0, uint16_t color, uint16_t bgColor, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : ChartView(x0, y0, 159, 127,
                     true, color, bgColor, dash_gap,
                     up_down_padding, left_right_padding, data) {}
 
     ChartView(uint8_t x0, uint8_t y0,
-              uint8_t x1, uint8_t y1, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+              uint8_t x1, uint8_t y1, uint16_t color, uint16_t bgColor, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : ChartView(x0, y0, x1, y1,
                     true, color, bgColor, dash_gap,
@@ -27,7 +27,7 @@ class ChartView : public View {
 
     ChartView(uint8_t x0, uint8_t y0,
               uint8_t x1, uint8_t y1,
-              bool isVisible, uint16_t color, uint8_t bgColor, uint8_t dash_gap,
+              bool isVisible, uint16_t color, uint16_t bgColor, uint8_t dash_gap,
               uint8_t up_down_padding, uint8_t left_right_padding, const std::vector<T>& data)
         : View(x0, y0, x1, y1,
                up_down_padding, left_right_padding,
@@ -174,7 +174,7 @@ class ChartView : public View {
 
     uint16_t color_ = ST7735_WHITE;
 
-    uint8_t bgColor_ = ST7735_BLACK;
+    uint16_t bgColor_ = ST7735_BLACK;
 
     uint8_t dash_gap_;
 

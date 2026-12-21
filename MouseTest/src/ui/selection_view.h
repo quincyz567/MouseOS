@@ -9,7 +9,7 @@ class SelectionView : public View {
   public:
     SelectionView(uint8_t x, uint8_t y,
                   uint8_t x_end, uint8_t y_end,
-                  bool large_font_,
+                  bool large_font_, uint16_t bgColor, uint16_t selectedBgColor,
                   uint8_t items_gap, const Container& items);
 
     void renderArrow(Display& display);
@@ -37,6 +37,10 @@ class SelectionView : public View {
 
   private:
     bool large_font_ = true;
+
+    uint16_t bgColor_ = ST7735_BLACK;
+
+    uint16_t selectedBgColor_ = ST7735_RED;
 
     uint8_t items_gap_ = 5;
 

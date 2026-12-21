@@ -12,7 +12,7 @@
 #include <NetworkClientSecure.h>
 #include <StreamUtils.h>
 
-StockChart::StockChart() : App("Stock") {
+StockChart::StockChart() : App("Stock", ST7735_BLACK) {
     client.setInsecure();
     http.setReuse(true);
 }
@@ -47,7 +47,6 @@ void StockChart::run(AppContext& context) {
 }
 
  void StockChart::stop(AppContext& context) {
-    context.display.getDisplay().fillScreen(BIOS_BLUE);
 
     http.end();
     client.stop();

@@ -43,7 +43,7 @@ AppContext app_context{
     0,
     0};
 
-// static bool comboActive = false;
+static bool comboActive = false;
 
 StockChart stock_chart_;
 Clock clock_app_;
@@ -234,7 +234,7 @@ void setup() {
 
     Serial.println(__LINE__);
 
-    display.getDisplay().fillScreen(BIOS_BLUE);
+    // display.getDisplay().fillScreen(BIOS_BLUE);
 
     // display.getDisplay().fillScreen(0xedeb);
 
@@ -249,50 +249,44 @@ void setup() {
     //============================================================
 
 
-
-
     
-
     app_manager.startApp(menu_);
+
+
 
 }
 
 void loop() {
 
-    Serial.println(app_manager.getActiveAppName());
+    // Serial.println(app_manager.getActiveAppName());
 
     app_context.update();
 
     app_manager.run();
 
     // Start the app we want
-    if (app_manager.in_menu() && app_context.buttonA.justReleased()) {
-
+    if (app_manager.in_menu() && app_context.buttonA.justReleased() && !comboActive) {
 
         App* selectedApp = menu_.getSelectedApp();
         if (selectedApp != nullptr) {
-            app_manager.clearDisplay(app_context.display);
-            app_manager.renderClock(app_context.display);
-
-            app_manager.switch_app(*selectedApp);
             app_manager.startApp(*selectedApp);
         }
         
-    } else if (!app_manager.in_menu() && app_context.buttonB.justReleased()) {
-
-        app_manager.clear_active_app();
-
-        app_manager.renderClock(app_context.display);
-
-        
-        app_manager.switch_app(menu_);
-
+    } else if (!app_manager.in_menu() && app_context.buttonB.justReleased() && !comboActive) {
         app_manager.startApp(menu_);
     }
 
-    // if (buttonA.justReleased()) {
-    //     app_manager.screenshot();
-    // }
+
+    if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
+        comboActive = true;
+        app_manager.screenshot();
+    }
+    if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
+        comboActive = false;
+    }
+
+
+
 
     // ===========================================================
 
