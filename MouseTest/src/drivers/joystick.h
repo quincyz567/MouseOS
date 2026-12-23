@@ -4,7 +4,7 @@
 class Joystick {
 
   public:
-    Joystick(float continuous_dz = 0.03f, float directional_dz = 0.5f);
+    Joystick(float continuous_dz = 0.05f, float directional_dz = 0.5f);
 
     void init();
 

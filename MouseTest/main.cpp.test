@@ -1,0 +1,14 @@
+#include <Arduino.h>
+#include "USB.h"
+#include "USBHIDGamepad.h"
+
+USBHIDGamepad gamepad;
+
+void setup() {
+    gamepad.begin();
+    USB.begin();
+}
+
+void loop() {
+    delay(100);
+}
