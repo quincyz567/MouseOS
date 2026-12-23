@@ -12,7 +12,7 @@ class AppManager {
   public:
     AppManager(AppContext& app_context,
                Menu& menu,
-               const std::array<Widget*, 1>& widgets);
+               const std::array<Widget*, 2>& widgets);
 
     void startApp(App& app);
 
@@ -38,7 +38,7 @@ class AppManager {
 
     Menu& menu_;
 
-    std::array<Widget*, 1> widgets_;
+    std::array<Widget*, 2> widgets_;
 
     App* active_apps_;
 

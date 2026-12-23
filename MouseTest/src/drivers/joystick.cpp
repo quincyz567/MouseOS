@@ -58,6 +58,14 @@ float Joystick::getX() const { return x_val_; }
 
 float Joystick::getY() const { return y_val_; }
 
+int8_t Joystick::getX_INT8() const {
+    return x_val_ * 127;
+}
+
+int8_t Joystick::getY_INT8() const {
+    return y_val_ * 127;
+}
+
 bool Joystick::toLeft() const {
     return x_prev_dir_state_ == 0 && x_curr_dir_state_ == -1;
 }
@@ -74,8 +82,6 @@ bool Joystick::toDown() const {
     return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
 }
 
-
-
 bool Joystick::isLeft() const {
     return x_curr_dir_state_ == -1;
 }
@@ -91,9 +97,6 @@ bool Joystick::isUp() const {
 bool Joystick::isDown() const {
     return y_curr_dir_state_ == -1;
 }
-
-
-
 
 bool Joystick::isLeftReleased() const {
     return x_prev_dir_state_ == -1 && x_curr_dir_state_ == 0;

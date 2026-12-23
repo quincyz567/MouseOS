@@ -9,11 +9,13 @@ class App {
 
     virtual void start(AppContext& context) = 0;
     virtual void run(AppContext& context) = 0;
-    virtual void stop(AppContext& context) {}
+    virtual void stop(AppContext& context) = 0;
 
     virtual void renderScreenshot(Display& display) = 0;
-    virtual void prepareScreenshot() = 0;
-    virtual void finishScreenshot() = 0;
+    virtual void prepareScreenshot() {}
+    virtual void finishScreenshot() {}
+
+    virtual bool requireButtonLock() const { return false; }
 
     const char* get_app_name() const { return app_name_; }
 

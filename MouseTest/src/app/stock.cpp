@@ -19,6 +19,8 @@ StockChart::StockChart() : App("Stock", ST7735_BLACK) {
 
 void StockChart::start(AppContext& context) {
     curr_active_prices_.reserve(393);
+    last_min_time = context.uptime;
+    last_price_time = context.uptime;
 
     renderActiveSymbol(context.display);
     renderArrows(context.display);
@@ -46,11 +48,11 @@ void StockChart::run(AppContext& context) {
     }
 }
 
- void StockChart::stop(AppContext& context) {
+void StockChart::stop(AppContext& context) {
 
     http.end();
     client.stop();
-    
+
     std::vector<float>().swap(curr_active_prices_);
 
     curr_active_stock_meta_.clear();
@@ -61,12 +63,7 @@ void StockChart::run(AppContext& context) {
 
     color_ = ST7735_ORANGE;
 
-    decltype(error_collection){}.swap(error_collection);
-    decltype(other_json_error){}.swap(other_json_error);
- }
-
-
-
+}
 
 void StockChart::renderActivePriceAndChg(Display& display) {
 
@@ -175,7 +172,6 @@ bool StockChart::fetchPriceAndChg() {
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
-        error_collection[ErrorType::HttpError].insert(status);
         client.stop();
         http.end();
         return false;
@@ -198,7 +194,6 @@ bool StockChart::fetchPriceAndChg() {
     if (error) {
         Serial.println("[ERROR] Json error");
         Serial.println(error.c_str());
-        other_json_error.insert(error.c_str());
         printMemInfo();
         client.stop();
         http.end();
@@ -246,7 +241,6 @@ bool StockChart::fetchFullData() {
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
-        error_collection[ErrorType::HttpError].insert(status);
         client.stop();
         http.end();
         return false;
@@ -270,7 +264,6 @@ bool StockChart::fetchFullData() {
     if (error) {
         Serial.println("[ERROR] Json error");
         Serial.println(error.c_str());
-        other_json_error.insert(error.c_str());
         printMemInfo();
         client.stop();
         http.end();
@@ -281,14 +274,12 @@ bool StockChart::fetchFullData() {
     float price = doc["chart"]["result"][0]["meta"]["fulldayPrice"];
     float chg = doc["chart"]["result"][0]["meta"]["fulldayChangePercent"];
 
-
     curr_active_stock_meta_.price_ = price;
     curr_active_stock_meta_.change_ = chg;
     color_ = (curr_active_stock_meta_.change_ >= 0) ? ST7735_GREEN : ST7735_RED;
 
     if (prices_json_arrry.isNull() || prices_json_arrry.size() == 0) {
         Serial.println("[ERROR] Json is null");
-        error_collection[ErrorType::JsonError].insert(0);
         client.stop();
         http.end();
         return false;
@@ -304,7 +295,7 @@ bool StockChart::fetchFullData() {
             ++i;
             continue;
         }
-        
+
         curr_active_prices_.push_back(price);
         ++i;
     }
@@ -370,27 +361,27 @@ void StockChart::renderArrows(Display& display) {
     display.getDisplay().fillTriangle(155, 121, 150, 119, 150, 123, ST7735_GRAY);
 }
 
-void StockChart::printErrorCollection() {
-    Serial.println("=================Error Collection=================");
-    for (const auto& [error, s] : error_collection) {
-        if (error == ErrorType::IpError) {
-            Serial.println("Error Type: "
-                           "IP_Error: ");
-        } else if (error == ErrorType::HttpError) {
-            Serial.println("Error Type: "
-                           "HTTP_Error: ");
-        } else {
-            Serial.println("Error Type: "
-                           "Json_Error: ");
-        }
+// void StockChart::printErrorCollection() {
+//     Serial.println("=================Error Collection=================");
+//     for (const auto& [error, s] : error_collection) {
+//         if (error == ErrorType::IpError) {
+//             Serial.println("Error Type: "
+//                            "IP_Error: ");
+//         } else if (error == ErrorType::HttpError) {
+//             Serial.println("Error Type: "
+//                            "HTTP_Error: ");
+//         } else {
+//             Serial.println("Error Type: "
+//                            "Json_Error: ");
+//         }
 
-        for (const auto& v : s) {
-            Serial.print(String(v) + ", ");
-        }
-        Serial.println();
-    }
-    Serial.println("Other Json Error: ");
-    for (const auto& e : other_json_error) {
-        Serial.println(e);
-    }
-}
+//         for (const auto& v : s) {
+//             Serial.print(String(v) + ", ");
+//         }
+//         Serial.println();
+//     }
+//     Serial.println("Other Json Error: ");
+//     for (const auto& e : other_json_error) {
+//         Serial.println(e);
+//     }
+// }

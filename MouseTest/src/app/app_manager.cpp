@@ -9,7 +9,7 @@
 #include "clock.h"
 #include "menu.h"
 
-AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 1>& widgets)
+AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 2>& widgets)
     : app_context_(app_context), menu_(menu), widgets_(widgets), active_apps_(&menu) {}
 
 void AppManager::startApp(App& app) {
@@ -32,14 +32,14 @@ void AppManager::run() {
 void AppManager::screenshot() {
 
     // We get ram details and release resources
-    // Serial.println("Just before we release resource (mainly tcp): ");
-    // printMemInfo();
+    Serial.println("Just before we release resource (mainly tcp): ");
+    printMemInfo();
 
     active_apps_->prepareScreenshot();
 
     // Check if resource releasing is effective lol
-    // Serial.println("After we release resource: ");
-    // printMemInfo();
+    Serial.println("After we release resource: ");
+    printMemInfo();
 
     {
         // Try to allocate buffer
@@ -55,13 +55,6 @@ void AppManager::screenshot() {
             for (const auto& widget : widgets_) {
                 widget -> renderScreenshot(canvas_display);
             }
-            
-
-            // TEST: REMOVE BEFORE DEPLOY
-            // app_context_.display.clearRegion(0, 0, 160, 128);
-            // delay(2000);
-            // app_context_.display.getDisplay().drawRGBBitmap(0, 0, canvas.getBuffer(), canvas.width(), canvas.height());
-            // delay(10000);
 
             // Export to PNG format
             svpng(Serial, 160, 128, canvas.getBuffer(), 0);

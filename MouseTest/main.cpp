@@ -1,17 +1,20 @@
 #include "src/app/app_manager.h"
 #include "src/app/clock.h"
 #include "src/app/menu.h"
+#include "src/app/simple_controller.h"
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
 #include "src/drivers/display_driver.h"
 #include "src/drivers/joystick.h"
+#include "src/drivers/motion_driver.h"
 #include "src/drivers/wifi.h"
+#include "src/service/power_service.h"
 #include "src/service/time_service.h"
 #include "src/ui/chart_view.hpp"
 #include "src/ui/text_view.h"
-#include "src/ui/widgets/clock_widget.hpp"
 #include "src/ui/widgets/battery_widget.hpp"
+#include "src/ui/widgets/clock_widget.hpp"
 #include "src/utility.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -33,6 +36,7 @@ constexpr uint8_t kMazeBlockSize = 8;
 DisplayDriver tft_driver;
 Display display(tft_driver.getTFT());
 Joystick joy;
+MotionDriver motion;
 Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
 Wifi wifi;
@@ -40,163 +44,32 @@ Wifi wifi;
 AppContext app_context_{
     display,
     joy,
+    motion,
     buttonA,
     buttonB,
     0,
     0};
 
 static bool comboActive = false;
+static bool buttonLock = false;
 
 StockChart stock_chart_;
+SimpleController simple_controller_;
 
 // Widgets
 ClockWidget clock_widget_;
+BatteryWidget battery_widget_;
 
 
-// Clock clock_app_;
+Menu menu_({&stock_chart_, &simple_controller_});
 
-Menu menu_({&stock_chart_});
-
-AppManager app_manager_(app_context_, menu_, {&clock_widget_});
-
-/*
-void allocationFailed(size_t size,
-                      uint32_t caps,
-                      const char* functionName) {
-    esp_rom_printf(
-        "\n[ALLOC FAILED] %s: %u bytes, caps=0x%x\n",
-        functionName,
-        (unsigned int)size,
-        (unsigned int)caps
-    );
-}
-
-void testGetting() {
-    int IPFailureCount = 0;
-    int HTTPFailureCount = 0;
-    int DeserializationFailureCount = 0;
-    int ReserveFailureCount = 0;
-    int StreamWriteFailure = 0;
-    int OtherFailureCount = 0;
-
-    for (int i = 1;; i++) {
-        IPAddress ip;
-        int result = Network.hostByName("query1.finance.yahoo.com", ip);
-
-        delay(500);
-
-        if (result == 1) {
-            NetworkClientSecure client;
-            client.setInsecure();
-
-            HTTPClient http;
-
-            http.begin(client,
-                       "https://query1.finance.yahoo.com/v7/finance/spark?symbols=MSFT&range=1d&interval=1m");
-
-            http.setUserAgent("MouseOS/1.0");
-            http.addHeader("Accept", "application/json");
-
-            http.useHTTP10(true);
-            int status = http.GET();
-
-            delay(500);
-
-            if (status == 200) {
-                // int expectedSize = http.getSize();
-
-                // StreamString payload;
+AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_});
 
 
-                // if (!payload.reserve(8500)) {
-                //     Serial.println("Reserve failed!");
-                //     printMemInfo();
-
-                //     ReserveFailureCount++;
-                // }
-
-
-                // int readResult = http.writeToStream(&payload);
-
-                // Serial.printf("Read result: %d\n", readResult);
-                // Serial.printf("Received: %u\n", payload.length());
-
-                // if (readResult == -10) {
-                //     Serial.println(http.errorToString(readResult));
-                //     StreamWriteFailure++;
-                // } else if (readResult < 0) {
-                //     Serial.println(http.errorToString(readResult));
-                //     OtherFailureCount++;
-                // }
-
-
-
-                Serial.println("Before streaming and parsing:");
-                printMemInfo();
-
-                JsonDocument filter;
-                filter["spark"]["result"][0]["response"][0]["indicators"]["quote"][0]["close"] = true;
-
-                JsonDocument doc;
-                DeserializationError error = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
-                // DeserializationError error = deserializeJson(doc, payload.c_str(), DeserializationOption::Filter(filter));
-                // DeserializationError error = deserializeJson(doc, payload.c_str());
-
-                if (error) {
-                    DeserializationFailureCount++;
-
-                    Serial.println("\n=== Deserialization Failure ===");
-
-                    Serial.println(error.c_str());
-                    // Serial.printf("Expected: %d\n", expectedSize);
-                    // Serial.printf("Received: %u\n", http.get);
-                    // Serial.println(payload);
-                    printMemInfo();
-
-                    Serial.println("=== End of Failure Report ===\n");
-
-                }
-
-                JsonArray prices = doc["spark"]["result"][0]["response"][0]["indicators"]["quote"][0]["close"];
-
-
-                Serial.println("After streaming and parsing:");
-                printMemInfo();
-
-                http.end();
-                client.stop();
-
-            } else {
-                Serial.printf("HTTP GET result: %d\n", status);
-                HTTPFailureCount++;
-
-            }
-
-        } else {
-            Serial.printf("DNS result: %d\n", result);
-            Serial.println(ip);
-            IPFailureCount++;
-        }
-
-        Serial.println("Number of requests made: ");
-        Serial.println(String(i));
-        Serial.println("Number of IP failure: ");
-        Serial.println(String(IPFailureCount));
-        Serial.println("Number of HTTP failure: ");
-        Serial.println(String(HTTPFailureCount));
-        Serial.println("Number of Desirialization failure: ");
-        Serial.println(String(DeserializationFailureCount));
-        Serial.println("Number of SteamWrite failure: ");
-        Serial.println(String(StreamWriteFailure));
-        Serial.println("Number of Other failure: ");
-        Serial.println(String(OtherFailureCount));
-
-    }
-}
-
-*/
 
 void setup() {
+
+    simple_controller_.initUSB();
 
     Serial.begin(kBaud);
 
@@ -204,13 +77,17 @@ void setup() {
 
     Serial.println("========== MouseOS Booting ==========");
 
+    uint32_t start = millis();
+
     wifi.init();
     tft_driver.init();
     buttonA.init();
     buttonB.init();
     joy.init();
+    motion.init();
+    motion.setRange(AccelRange::G4);
 
-    uint32_t start = millis();
+    
 
     while (!wifi.isConnected()) {
         if (millis() - start >= 10000) {
@@ -236,6 +113,7 @@ void setup() {
     Serial.println(ip);
 
     syncTime();
+    setup_power();
 
     printMemInfo();
 
@@ -255,45 +133,55 @@ void setup() {
 
     //============================================================
 
-
-    
     app_manager_.startApp(menu_);
-
-
-
 }
 
 void loop() {
 
-    // Serial.println(app_manager.getActiveAppName());
+    // Serial.println(app_manager_.getActiveAppName());
 
     app_context_.update();
 
     app_manager_.run();
 
     // Start the app we want
-    if (app_manager_.in_menu() && app_context_.buttonA.justReleased() && !comboActive) {
+    if (app_manager_.in_menu() && app_context_.buttonA.justReleased() && !comboActive && !buttonLock) {
 
         App* selectedApp = menu_.getSelectedApp();
         if (selectedApp != nullptr) {
+            if (selectedApp->requireButtonLock()) {
+                buttonLock = true;
+            }
             app_manager_.startApp(*selectedApp);
         }
-        
-    } else if (!app_manager_.in_menu() && app_context_.buttonB.justReleased() && !comboActive) {
+
+    } else if (!app_manager_.in_menu() && app_context_.buttonB.justReleased() && !comboActive && !buttonLock) {
         app_manager_.startApp(menu_);
     }
 
-
-    if (buttonA.isPressed() && buttonB.isPressed() && !comboActive) {
+    if (buttonA.isPressed() && buttonB.isPressed() && !comboActive && !buttonLock) {
         comboActive = true;
         app_manager_.screenshot();
     }
-    if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
+    if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive && !buttonLock) {
         comboActive = false;
     }
+    if (joy.isRight() && buttonA.isPressed() && buttonB.isPressed() && buttonLock) {
+        buttonLock = false;
+        comboActive = true;
+    }
 
+    // Serial.printf("X: %d \t Y: %d \t Z: %d \n", motion.getX(), motion.getY(), motion.getZ());
+    // static uint32_t lastPrint = 0;
 
+    // if (millis() - lastPrint >= 10) {
+    //     lastPrint = millis();
 
+    //     Serial.printf(">X:%f,Y:%f,Z:%f\r\n",
+    //                   motion.getX_A(),
+    //                   motion.getY_A(),
+    //                   motion.getZ_A());
+    // }
 
     // ===========================================================
 

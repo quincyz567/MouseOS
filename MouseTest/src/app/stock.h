@@ -63,7 +63,7 @@ class StockChart : public App {
     
 
     // TEST MODULE
-    void printErrorCollection();
+    // void printErrorCollection();
 
   private:
     bool fetchPriceAndChg();
@@ -112,7 +112,4 @@ class StockChart : public App {
 
     HTTPClient http;
 
-    std::unordered_map<ErrorType, std::unordered_set<int>> error_collection;
-
-    std::set<String> other_json_error;
 };

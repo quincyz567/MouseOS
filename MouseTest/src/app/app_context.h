@@ -2,10 +2,12 @@
 #include "../drivers/button.h"
 #include "../drivers/display.h"
 #include "../drivers/joystick.h"
+#include "../drivers/motion_driver.h"
 
 struct AppContext {
     Display& display;
     Joystick& joy;
+    MotionDriver& motion;
     Button& buttonA;
     Button& buttonB;
     uint32_t uptime = 0;
@@ -14,6 +16,7 @@ struct AppContext {
 
     void update() {
         joy.update();
+        motion.update();
         buttonA.update();
         buttonB.update();
 

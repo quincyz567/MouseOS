@@ -51,7 +51,7 @@ void SelectionView<Container>::screenshot() {
 template <typename Container>
 void SelectionView<Container>::render(Display& display) {
     renderList(display);
-    select(display, 0);
+    select(display, curr_page_selected_idx_);
 }
 
 template <typename Container>

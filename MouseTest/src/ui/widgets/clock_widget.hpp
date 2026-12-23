@@ -44,7 +44,7 @@ class ClockWidget : public Widget {
 
 
   private:
-    TextView clock_view{5, 1, ST7735_WHITE, bgColor_, View::Alignment::RIGHT, -5};
+    TextView clock_view{5, 1, ST7735_WHITE, bgColor_, View::Alignment::RIGHT, -25};
 
     char clock_array[6];
 

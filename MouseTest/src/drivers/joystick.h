@@ -13,6 +13,9 @@ class Joystick {
     float getX() const;
     float getY() const;
 
+    int8_t getX_INT8() const;
+    int8_t getY_INT8() const;
+
     bool toLeft() const;
     bool toRight() const;
     bool toUp() const;
