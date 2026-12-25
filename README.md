@@ -10,6 +10,10 @@ MouseOS is a lightweight, modular embedded software platform built in C++ for th
 - Battery monitoring and clock widgets
 - RGB565 framebuffer screenshot export to PNG
 
+![Menu](screenshots/Menu.png)
+![MSFT](screenshots/MSFT.png)
+![Controller](screenshots/Controller.png)
+
 ## Roadmap
 
 - Real-time portfolio value tracking

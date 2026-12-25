@@ -79,6 +79,7 @@ void StockChart::renderActivePriceAndChg(Display& display) {
 
     if (!request_success) {
         Serial.println("[ERROR] Fucking request failure! Have retried 3 times!");
+        printMemInfo();
         return;
     }
 
@@ -172,6 +173,7 @@ bool StockChart::fetchPriceAndChg() {
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
+        printMemInfo();
         client.stop();
         http.end();
         return false;
@@ -241,6 +243,7 @@ bool StockChart::fetchFullData() {
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
+        printMemInfo();
         client.stop();
         http.end();
         return false;
