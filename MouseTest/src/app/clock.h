@@ -6,15 +6,15 @@
 
 class Clock : public App {
   public:
-    Clock();
+    Clock(AppContext& context);
 
-    void start(AppContext& context) override;
+    void start() override;
 
-    void start(AppContext& context, uint16_t bgColor);
+    void start(uint16_t bgColor);
 
-    void run(AppContext& context) override;
+    void run() override;
 
-    void updateTime(AppContext& context);
+    void updateTime();
 
     void renderClock(Display& display, uint16_t bgColor);
 

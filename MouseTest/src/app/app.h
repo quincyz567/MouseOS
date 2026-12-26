@@ -4,12 +4,12 @@
 
 class App {
   public:
-    explicit App(const char* app_name) : app_name_(app_name) {}
-    explicit App(const char* app_name, uint16_t bgColor) : app_name_(app_name), bgColor_(bgColor) {}
+    explicit App(const char* app_name, AppContext& context) : app_name_(app_name), context_(context) {}
+    explicit App(const char* app_name, uint16_t bgColor, AppContext& context) : app_name_(app_name), bgColor_(bgColor), context_(context) {}
 
-    virtual void start(AppContext& context) = 0;
-    virtual void run(AppContext& context) = 0;
-    virtual void stop(AppContext& context) = 0;
+    virtual void start() = 0;
+    virtual void run() = 0;
+    virtual void stop() = 0;
 
     virtual void renderScreenshot(Display& display) = 0;
     virtual void prepareScreenshot() {}
@@ -22,7 +22,11 @@ class App {
     uint16_t getBgColor() const { return bgColor_; }
 
   protected:
+
     const char* const app_name_;
 
     uint16_t bgColor_ = ST7735_BLACK;
+
+
+    AppContext& context_;
 };

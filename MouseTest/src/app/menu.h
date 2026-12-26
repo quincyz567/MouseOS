@@ -9,10 +9,10 @@
 
 class Menu : public App {
   public:
-    Menu(const std::array<App*, 2>& apps);
-    void start(AppContext& context) override;
-    void run(AppContext& context) override;
-    void stop(AppContext& context) override;
+    Menu(const std::array<App*, 3>& apps, AppContext& context);
+    void start() override;
+    void run() override;
+    void stop() override;
 
     App* getSelectedApp();
 
@@ -22,14 +22,14 @@ class Menu : public App {
 
   private:
     static constexpr std::array<const char*, 6> apps_name_ = {
-        "Stock", "SController", "Clock",
+        "Stock", "SController", "FRadar",
         "Thermal", "Resource", "TBD"};
 
     SelectionView<std::array<const char*, 6>> app_selection_{20, 45, 150, 118,
                                                              true, BIOS_BLUE, ST7735_RED,
                                                              10, apps_name_};
 
-    std::array<App*, 2> apps_;
+    std::array<App*, 3> apps_;
 
     TextView title_{7, 2, ST7735_WHITE, bgColor_, View::Alignment::LEFT, 7};
 

@@ -8,11 +8,11 @@
 
 class SimpleController : public App {
   public:
-    SimpleController();
+    SimpleController(AppContext& context);
 
-    void start(AppContext& context) override;
-    void run(AppContext& context) override;
-    void stop(AppContext& context) override;
+    void start() override;
+    void run() override;
+    void stop() override;
 
     void initUSB();
 

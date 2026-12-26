@@ -5,24 +5,24 @@
 #include "USB.h"
 #include "USBHIDGamepad.h"
 
-SimpleController::SimpleController() : App("SimpleController") {}
+SimpleController::SimpleController(AppContext& context) : App("SimpleController", context) {}
 
-void SimpleController::start(AppContext& context) {
-    render(context.display);
+void SimpleController::start() {
+    render(context_.display);
 }
 
-void SimpleController::run(AppContext& context) {
+void SimpleController::run() {
     uint32_t buttons = 0;
 
 
     // SEND L
-    if (context.motion.toUp()) {
+    if (context_.motion.toUp()) {
         motionButtons_ = (1u << BUTTON_TL);
         lastMotionTime_ = millis();
     }
 
     // SEND R
-    if (context.motion.toDown()) {
+    if (context_.motion.toDown()) {
         motionButtons_ = (1u << BUTTON_TR);
         lastMotionTime_ = millis();
     }
@@ -34,20 +34,20 @@ void SimpleController::run(AppContext& context) {
     }
 
     // SEND A
-    if (context.buttonA.isPressed()) {
+    if (context_.buttonA.isPressed()) {
         buttons |= (1u << BUTTON_A);
     }
 
     // SEND B
-    if (context.buttonB.isPressed()) {
+    if (context_.buttonB.isPressed()) {
         buttons |= (1u << BUTTON_B);
     }
 
-    gamepad_.send(context.joy.getX_INT8(), -context.joy.getY_INT8(), 0, 0, 0, 0,
+    gamepad_.send(context_.joy.getX_INT8(), -context_.joy.getY_INT8(), 0, 0, 0, 0,
                   HAT_CENTER, buttons);
 }
 
-void SimpleController::stop(AppContext& context) {
+void SimpleController::stop() {
     gamepad_.send(0, 0, 0, 0, 0, 0, HAT_CENTER, 0);
 }
 

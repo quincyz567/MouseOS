@@ -17,13 +17,13 @@ void AppManager::startApp(App& app) {
     clearDisplay(app_context_.display, app.getBgColor());
 
     active_apps_ = &app;
-    active_apps_->start(app_context_);
+    active_apps_->start();
     // clock_app_.start(app_context_, app.getBgColor());
     renderWidget(app_context_.display);
 }
 
 void AppManager::run() {
-    active_apps_->run(app_context_);
+    active_apps_->run();
     for (const auto& widget : widgets_) {
         widget -> run(app_context_);
     }
@@ -76,7 +76,7 @@ void AppManager::switch_app(App& app) {
 }
 
 void AppManager::clear_active_app() {
-    active_apps_->stop(app_context_);
+    active_apps_->stop();
 }
 
 void AppManager::renderWidget(Display& display) {

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <esp32-hal-gpio.h>
+#include <Arduino.h>
 
 Joystick::Joystick(float continuous_dz, float directional_dz) : continuous_dz_(continuous_dz),
                                                                 directional_dz_(directional_dz) {}
@@ -67,19 +68,36 @@ int8_t Joystick::getY_INT8() const {
 }
 
 bool Joystick::toLeft() const {
-    return x_prev_dir_state_ == 0 && x_curr_dir_state_ == -1;
+    if (x_prev_dir_state_ == 0 && x_curr_dir_state_ == -1) {
+        Serial.println("JOYSTICK TO LEFT");
+        return true;
+    }
+    return false;
 }
 
 bool Joystick::toRight() const {
-    return x_prev_dir_state_ == 0 && x_curr_dir_state_ == 1;
+    if (x_prev_dir_state_ == 0 && x_curr_dir_state_ == 1) {
+        Serial.println("JOYSTICK TO RIGHT");
+        return true;
+    }
+    return false;
+    
 }
 
 bool Joystick::toUp() const {
-    return y_prev_dir_state_ == 0 && y_curr_dir_state_ == 1;
+    if (y_prev_dir_state_ == 0 && y_curr_dir_state_ == 1) {
+        Serial.println("JOYSTICK TO UP");
+        return true;
+    }
+    return false;
 }
 
 bool Joystick::toDown() const {
-    return y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1;
+    if (y_prev_dir_state_ == 0 && y_curr_dir_state_ == -1) {
+        Serial.println("JOYSTICK TO DOWN");
+        return true;
+    }
+    return false;
 }
 
 bool Joystick::isLeft() const {

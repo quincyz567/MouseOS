@@ -1,27 +1,27 @@
 #include "clock.h"
 #include "../service/time_service.h"
 
-Clock::Clock() : App("Clock") {}
+Clock::Clock(AppContext& context) : App("Clock", context) {}
 
-void Clock::start(AppContext& context) {
-    start(context, ST7735_BLACK);
+void Clock::start() {
+    start(ST7735_BLACK);
 }
 
-void Clock::start(AppContext& context, uint16_t bgColor) {
-    updateTime(context);
+void Clock::start(uint16_t bgColor) {
+    updateTime();
     bgColor_ = bgColor;
 }
 
-void Clock::run(AppContext& context) {
-    if (context.timestamp / 60 != last_update_time / 60) {
-        updateTime(context);
-        renderClock(context.display, bgColor_);
+void Clock::run() {
+    if (context_.timestamp / 60 != last_update_time / 60) {
+        updateTime();
+        renderClock(context_.display, bgColor_);
     }
 }
 
-void Clock::updateTime(AppContext& context) {
-    strftime(clock_array, sizeof(clock_array), "%H:%M", &(context.timeInfo));
-    last_update_time = context.timestamp;
+void Clock::updateTime() {
+    strftime(clock_array, sizeof(clock_array), "%H:%M", &(context_.timeInfo));
+    last_update_time = context_.timestamp;
 }
 
 void Clock::renderClock(Display& display, uint16_t bgColor) {

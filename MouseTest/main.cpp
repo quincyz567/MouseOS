@@ -2,6 +2,7 @@
 #include "src/app/clock.h"
 #include "src/app/menu.h"
 #include "src/app/simple_controller.h"
+#include "src/app/flight_radar.h"
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
@@ -27,6 +28,7 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 #include <time.h>
+#include "esp_system.h"
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
@@ -53,18 +55,20 @@ AppContext app_context_{
 static bool comboActive = false;
 static bool buttonLock = false;
 
-StockChart stock_chart_;
-SimpleController simple_controller_;
+StockChart stock_chart_(app_context_);
+SimpleController simple_controller_(app_context_);
+FlightRadar flight_radar_(app_context_);
 
 // Widgets
 ClockWidget clock_widget_;
 BatteryWidget battery_widget_;
 
 
-Menu menu_({&stock_chart_, &simple_controller_});
+Menu menu_({&stock_chart_, &simple_controller_, &flight_radar_}, app_context_);
 
 AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_});
 
+uint32_t last_time_print_heap_chunk_info = 0;
 
 
 void setup() {
@@ -115,9 +119,10 @@ void setup() {
     syncTime();
     setup_power();
 
-    printMemInfo();
 
-    Serial.println(__LINE__);
+    Serial.printf("Reset reason: %d\n", esp_reset_reason());
+
+
 
     // display.getDisplay().fillScreen(BIOS_BLUE);
 
@@ -141,6 +146,13 @@ void loop() {
     // Serial.println(app_manager_.getActiveAppName());
 
     app_context_.update();
+
+    // if (app_context_.uptime - last_time_print_heap_chunk_info > 1000) {
+    //     printMemInfo();
+    //     last_time_print_heap_chunk_info = app_context_.uptime;
+    // }
+
+    
 
     app_manager_.run();
 

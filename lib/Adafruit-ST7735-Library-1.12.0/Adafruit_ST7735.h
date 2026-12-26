@@ -52,6 +52,14 @@
 #define BIOS_BLUE 0x0010
 #define BIOS_RED 0xA040
 
+#define FLIGHT_DARK_GREEN 0x0300
+#define FLIGHT_GREEN 0x07E0
+#define FLIGHT_YELLOE 0xFFE0
+#define FLIGHT_CYAN 0x07FF
+// #define FLIGHT_SOVIET_UNION_GREEN 0x046A
+#define FLIGHT_WHITE 0xFFFF
+#define FLIGHT_GRAY 0x8410
+
 /// Subclass of ST77XX for ST7735B and ST7735R TFT Drivers:
 class Adafruit_ST7735 : public Adafruit_ST77xx {
 public:

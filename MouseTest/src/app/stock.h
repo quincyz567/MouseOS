@@ -21,8 +21,7 @@ struct StockData {
     float change_ = 0.0;
 
     void clear() {
-        price_ = 0.0;
-        change_ = 0.0;
+        *this = StockData{};
     }
 };
 
@@ -37,20 +36,20 @@ enum class ErrorType {
 
 class StockChart : public App {
   public:
-    StockChart();
+    StockChart(AppContext& context);
 
-    void start(AppContext& context) override;
+    void start() override;
 
-    void run(AppContext& context) override;
+    void run() override;
 
-    void stop(AppContext& context) override;
+    void stop() override;
 
 
-    void renderActiveSymbol(Display& display);
+    void renderActiveSymbol();
 
-    void renderActivePriceAndChg(Display& display);
+    void renderActivePriceAndChg();
 
-    void switchSymbol(Display& display, bool left);
+    void switchSymbol(bool left);
 
 
 

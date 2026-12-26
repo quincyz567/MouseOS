@@ -12,43 +12,43 @@
 #include <NetworkClientSecure.h>
 #include <StreamUtils.h>
 
-StockChart::StockChart() : App("Stock", ST7735_BLACK) {
+StockChart::StockChart(AppContext& context) : App("Stock", ST7735_BLACK, context) {
     client.setInsecure();
     http.setReuse(true);
 }
 
-void StockChart::start(AppContext& context) {
+void StockChart::start() {
     curr_active_prices_.reserve(393);
-    last_min_time = context.uptime;
-    last_price_time = context.uptime;
+    last_min_time = context_.uptime;
+    last_price_time = context_.uptime;
 
-    renderActiveSymbol(context.display);
-    renderArrows(context.display);
+    renderActiveSymbol();
+    renderArrows(context_.display);
 }
 
-void StockChart::run(AppContext& context) {
+void StockChart::run() {
 
     // Update chart, price and chg
     // else if 5s, ONLY update price and chg
-    if (context.joy.isLeft()) {
-        switchSymbol(context.display, true);
-        last_min_time = context.uptime;
-        last_price_time = context.uptime;
-    } else if (context.joy.isRight()) {
-        switchSymbol(context.display, false);
-        last_min_time = context.uptime;
-        last_price_time = context.uptime;
-    } else if (context.uptime - last_min_time >= 60000) {
-        last_min_time = context.uptime;
-        last_price_time = context.uptime;
-        renderActiveSymbol(context.display);
-    } else if (context.uptime - last_price_time >= 5000) {
-        last_price_time = context.uptime;
-        renderActivePriceAndChg(context.display);
+    if (context_.joy.isLeft()) {
+        switchSymbol(true);
+        last_min_time = context_.uptime;
+        last_price_time = context_.uptime;
+    } else if (context_.joy.isRight()) {
+        switchSymbol(false);
+        last_min_time = context_.uptime;
+        last_price_time = context_.uptime;
+    } else if (context_.uptime - last_min_time >= 60000) {
+        last_min_time = context_.uptime;
+        last_price_time = context_.uptime;
+        renderActiveSymbol();
+    } else if (context_.uptime - last_price_time >= 5000) {
+        last_price_time = context_.uptime;
+        renderActivePriceAndChg();
     }
 }
 
-void StockChart::stop(AppContext& context) {
+void StockChart::stop() {
 
     http.end();
     client.stop();
@@ -65,7 +65,7 @@ void StockChart::stop(AppContext& context) {
 
 }
 
-void StockChart::renderActivePriceAndChg(Display& display) {
+void StockChart::renderActivePriceAndChg() {
 
     bool request_success = false;
     for (uint8_t i = 0; i < 3; i++) {
@@ -83,10 +83,10 @@ void StockChart::renderActivePriceAndChg(Display& display) {
         return;
     }
 
-    renderCurrPriceAndChg(display);
+    renderCurrPriceAndChg(context_.display);
 }
 
-void StockChart::renderActiveSymbol(Display& display) {
+void StockChart::renderActiveSymbol() {
     curr_active_prices_.clear();
 
     Serial.println(__LINE__);
@@ -107,16 +107,16 @@ void StockChart::renderActiveSymbol(Display& display) {
     }
 
     Serial.println(__LINE__);
-    renderChart(display);
+    renderChart(context_.display);
 
     Serial.println(__LINE__);
-    renderSymbol(display);
+    renderSymbol(context_.display);
 
     Serial.println(__LINE__);
-    renderCurrPriceAndChg(display);
+    renderCurrPriceAndChg(context_.display);
 
     Serial.println(__LINE__);
-    renderIndicators(display);
+    renderIndicators(context_.display);
 }
 
 void StockChart::renderScreenshot(Display& display) {
@@ -139,13 +139,13 @@ void StockChart::prepareScreenshot() {
 
 void StockChart::finishScreenshot() {}
 
-void StockChart::switchSymbol(Display& display, bool left) {
+void StockChart::switchSymbol(bool left) {
     if (left) {
         curr_active_symbol_ = (curr_active_symbol_ - 1 + symbols_.size()) % symbols_.size();
     } else {
         curr_active_symbol_ = (curr_active_symbol_ + 1) % symbols_.size();
     }
-    renderActiveSymbol(display);
+    renderActiveSymbol();
 }
 
 // Return whether request is sucessful and we get real data
