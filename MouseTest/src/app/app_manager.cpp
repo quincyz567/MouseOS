@@ -54,6 +54,7 @@ void AppManager::screenshot() {
             Display canvas_display(segmented_gfx);
 
             auto getRow = [&](unsigned y) -> const uint16_t* {
+                // only render when y == 0 or y == 64
                 if (y % 64 == 0) {
                     segmented_gfx.setY_offset(y);
                     segmented_gfx.clearDisplay();

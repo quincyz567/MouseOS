@@ -156,63 +156,54 @@ bool FlightRadar::requstBasicInfo() {
             : raw_stream;
 
     JsonDocument filter;
-    filter["ac"][0]["hex"] = true;
-    filter["ac"][0]["flight"] = true;
-    filter["ac"][0]["t"] = true;
-    filter["ac"][0]["gs"] = true;
-    filter["ac"][0]["track"] = true;
-    filter["ac"][0]["alt_baro"] = true;
-    filter["ac"][0]["dst"] = true;
-    filter["ac"][0]["dir"] = true;
-    filter["ac"][0]["lat"] = true;
-    filter["ac"][0]["lon"] = true;
+    filter["hex"] = true;
+    filter["flight"] = true;
+    filter["t"] = true;
+    filter["gs"] = true;
+    filter["track"] = true;
+    filter["alt_baro"] = true;
+    filter["dst"] = true;
+    filter["dir"] = true;
+    filter["lat"] = true;
+    filter["lon"] = true;
 
     // ReadLoggingStream logging_stream(response_stream, Serial);
 
     raw_stream.setTimeout(10000);
     response_stream.setTimeout(10000);
 
-    uint32_t start = millis();
-
-    JsonDocument doc;
-    DeserializationError error = deserializeJson(doc, response_stream, DeserializationOption::Filter(filter));
-
-    Serial.printf("Parsing time: %lu ms\n", millis() - start);
-    Serial.println(error.c_str());
-
-    if (error) {
-        Serial.println("[ERROR] Json error");
-        Serial.println(error.c_str());
-        if (error == DeserializationError::IncompleteInput) {
-            Serial.printf("Available: %d\n", raw_stream.available());
-
-            delay(500);
-
-            Serial.printf("Available after 500ms: %d\n",
-                          raw_stream.available());
-
-            Serial.printf("Connected: %d\n", client.connected());
-        }
-        printMemInfo();
-        client.stop();
-        http.end();
-        return false;
-    }
-
-    JsonArray flight_json_arrry = doc["ac"];
-
-    if (flight_json_arrry.isNull()) {
-        Serial.println("[ERROR] Json is null");
-        client.stop();
-        http.end();
-        return false;
-    }
-
     float scale = 55.0f / range_;
     std::vector<Flight> flights;
     flights.reserve(size_);
 
-    for (const auto& flight : flight_json_arrry) {
+    JsonDocument doc;
+    response_stream.find("\"ac\":[");
+    
+
+    do {
+
+        DeserializationError error = deserializeJson(doc, response_stream, DeserializationOption::Filter(filter));
+
+        if (error) {
+            Serial.println("[ERROR] Json error");
+            Serial.println(error.c_str());
+            if (error == DeserializationError::IncompleteInput) {
+                Serial.printf("Available: %d\n", raw_stream.available());
+
+                delay(500);
+
+                Serial.printf("Available after 500ms: %d\n",
+                              raw_stream.available());
+
+                Serial.printf("Connected: %d\n", client.connected());
+            }
+            printMemInfo();
+            client.stop();
+            http.end();
+            return false;
+        }
+
+        JsonObject flight = doc.as<JsonObject>();
 
         if (flight.isNull()) {
             continue;
@@ -252,7 +243,8 @@ bool FlightRadar::requstBasicInfo() {
             continue;
 
         flights.push_back(f);
-    }
+
+    } while (response_stream.findUntil(",", "]"));
 
     Serial.println(flights.size());
 
@@ -280,8 +272,8 @@ bool FlightRadar::requestRouteInfo() {
 
     failed_size = 0;
 
-    JsonDocument doc;
-    JsonArray planes = doc["planes"].to<JsonArray>();
+    JsonDocument body;
+    JsonArray planes = body["planes"].to<JsonArray>();
 
     for (const auto& flight : flights_) {
         if (strcmp(flight.flight, "NULL") == 0 || find(flight.flight))
@@ -307,12 +299,16 @@ bool FlightRadar::requestRouteInfo() {
     const char* keys[] = {"Transfer-Encoding"};
     route_http.collectHeaders(keys, 1);
 
-    String payload;
-    serializeJson(doc, payload);
 
-    int status = route_http.POST(payload);
-    Serial.println(route_http.getSize());
-    doc.clear();
+    int status;
+    {
+        String payload;
+        serializeJson(body, payload);
+        body.clear();
+
+        status = route_http.POST(payload);
+    }
+
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
@@ -330,9 +326,9 @@ bool FlightRadar::requestRouteInfo() {
             : raw_stream;
 
     JsonDocument filter;
-    filter[0]["airport_codes"] = true;
-    filter[0]["callsign"] = true;
-    filter[0]["plausible"] = true;
+    filter["airport_codes"] = true;
+    filter["callsign"] = true;
+    filter["plausible"] = true;
 
     // ReadLoggingStream logging_stream(response_stream, Serial);
 
@@ -340,33 +336,35 @@ bool FlightRadar::requestRouteInfo() {
     response_stream.setTimeout(10000);
 
     JsonDocument result;
-    DeserializationError error = deserializeJson(result, response_stream, DeserializationOption::Filter(filter));
 
-    Serial.println();
-    Serial.println(error.c_str());
+    response_stream.find("[");
 
-    if (error) {
-        Serial.println("[ERROR] Json error");
-        Serial.println(error.c_str());
-        if (error == DeserializationError::IncompleteInput) {
-            Serial.printf("Available: %d\n", raw_stream.available());
+    do {
 
-            delay(500);
+        DeserializationError error = deserializeJson(result, response_stream, DeserializationOption::Filter(filter));
 
-            Serial.printf("Available after 500ms: %d\n",
-                          raw_stream.available());
+        if (error) {
+            Serial.println("[ERROR] Json error");
+            Serial.println(error.c_str());
+            if (error == DeserializationError::IncompleteInput) {
+                Serial.printf("Available: %d\n", raw_stream.available());
 
-            Serial.printf("Connected: %d\n", client.connected());
+                delay(500);
+
+                Serial.printf("Available after 500ms: %d\n",
+                              raw_stream.available());
+
+                Serial.printf("Connected: %d\n", client.connected());
+            }
+            printMemInfo();
+            route_client.stop();
+            route_http.end();
+            return false;
         }
-        printMemInfo();
-        route_client.stop();
-        route_http.end();
-        return false;
-    }
 
-    JsonArray routes = result.as<JsonArray>();
 
-    for (const auto& route : routes) {
+        JsonObject route = result.as<JsonObject>();
+
         const char* airports = route["airport_codes"];
         const char* callsign = route["callsign"];
         bool is_plausible = route["plausible"] | false;
@@ -384,7 +382,9 @@ bool FlightRadar::requestRouteInfo() {
         memcpy(r.origin, airports, 4);
         memcpy(r.dest, airports + len - 4, 4);
         insert(r);
-    }
+
+    } while (response_stream.findUntil(",", "]"));
+
 
     route_http.end();
 
