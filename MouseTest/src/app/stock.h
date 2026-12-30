@@ -45,29 +45,34 @@ class StockChart : public App {
     void stop() override;
 
 
-    void renderActiveSymbol();
 
-    void renderActivePriceAndChg();
 
     void switchSymbol(bool left);
 
 
 
-    void renderScreenshot(Display& display) override ;
+    void render(Display& display) override;
 
     void prepareScreenshot() override;
-    
+
     void finishScreenshot() override;
 
-    
 
     // TEST MODULE
     // void printErrorCollection();
 
   private:
-    bool fetchPriceAndChg();
 
-    bool fetchFullData();
+    void fetchActivePriceAndChg();
+    bool requestPriceAndChg();
+
+
+
+    void fetchFullData();
+    bool requestFullData();
+
+
+
 
     void renderSymbol(Display& display);
 

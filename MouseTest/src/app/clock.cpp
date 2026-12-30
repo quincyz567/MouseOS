@@ -30,7 +30,7 @@ void Clock::renderClock(Display& display, uint16_t bgColor) {
     clock_view.render(display, clock_array);
 }
 
-void Clock::renderScreenshot(Display& display) {
+void Clock::render(Display& display) {
     renderClock(display, bgColor_);
 }
 

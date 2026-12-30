@@ -14,7 +14,7 @@ class ClockWidget : public Widget {
     void run(AppContext& context) override {
         if (context.timestamp / 60 != last_update_time / 60) {
             updateTime(context);
-            render(context.display);
+            context.display.requestRefresh();
         }
     }
     
@@ -26,10 +26,6 @@ class ClockWidget : public Widget {
     void render(Display& display, uint16_t bgColor) override {
         set_bgColor(bgColor);
         clock_view.render(display, clock_array);
-    }
-
-    void renderScreenshot(Display& display) override {
-        render(display);
     }
 
     void set_bgColor(uint16_t bgColor) override {

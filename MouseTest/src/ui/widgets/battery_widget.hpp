@@ -15,7 +15,7 @@ class BatteryWidget : public Widget {
     void run(AppContext& context) override {
         if (context.timestamp / 120 != last_update_time / 120) {
             updateBattery(context);
-            render(context.display);
+            context.display.requestRefresh();
         }
     }
     
@@ -27,10 +27,6 @@ class BatteryWidget : public Widget {
     void render(Display& display, uint16_t bgColor) override {
         set_bgColor(bgColor);
         renderBatteryView(display);
-    }
-
-    void renderScreenshot(Display& display) override {
-        render(display);
     }
 
     void set_bgColor(uint16_t bgColor) override {
@@ -47,7 +43,6 @@ class BatteryWidget : public Widget {
         display.getDisplay().drawRect(140, 5, 13, 7, color);
         display.getDisplay().fillRect(152, 7, 2, 3, color);
 
-        display.clearRegion(142, 7, 9, 3, bgColor_);
         display.getDisplay().fillRect(142, 7, 9 * remained_battery_, 3, color);
     }
 

@@ -1,23 +1,37 @@
 #pragma once
 #include <Adafruit_ST7735.h>
 #include <SPI.h>
+#include "segmented_gfx.h"
 
 class Display {
   public:
 
-    explicit Display(Adafruit_GFX& target);
+    explicit Display(Adafruit_ST7735& tft);
 
-    Adafruit_GFX& getDisplay() { return display_; }
 
-    void clearRegion(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h, uint8_t bgColor);
+    using RenderCallback = void (*)(Display&);
 
-    uint8_t getWidth() const { return display_.width(); }
-    uint8_t getHeight() const { return display_.height(); }
+    void setRenderCallback(RenderCallback callback) { render_callback_ = callback; }
+
+    SegmentedGFX& getDisplay() { return segmented_canvas_; }
+
+    void run();
+
+    void requestRefresh() { dirty_ = true; }
+
+
+    uint8_t getWidth() const { return tft_.width(); }
+    uint8_t getHeight() const { return tft_.height(); }
 
   private:
+    
+    bool dirty_ = false;
 
-    Adafruit_GFX& display_;
-    
-    
+    RenderCallback render_callback_ = nullptr;
+
+    Adafruit_ST7735& tft_;
+
+    SegmentedGFX segmented_canvas_;
+
 
 };

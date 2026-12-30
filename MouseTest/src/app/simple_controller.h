@@ -16,8 +16,7 @@ class SimpleController : public App {
 
     void initUSB();
 
-    void render(Display& display);
-    void renderScreenshot(Display& display) override;
+    void render(Display& display) override;
 
     bool requireButtonLock() const override { return true; }
 

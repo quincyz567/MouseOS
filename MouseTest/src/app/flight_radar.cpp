@@ -22,7 +22,7 @@ void FlightRadar::start() {
     fetchBasicInfo();
     fetchRouteInfo();
     updateIdx();
-    renderGraph(context_.display);
+    context_.display.requestRefresh();
 }
 
 void FlightRadar::run() {
@@ -52,7 +52,7 @@ void FlightRadar::run() {
     }
 
     if (dirty)
-        renderGraph(context_.display);
+        context_.display.requestRefresh();
 }
 
 void FlightRadar::stop() {
@@ -79,7 +79,7 @@ void FlightRadar::prepareScreenshot() {
     route_client.stop();
 }
 
-void FlightRadar::renderScreenshot(Display& display) {
+void FlightRadar::render(Display& display) {
     renderGraph(display);
 }
 
@@ -487,7 +487,6 @@ void FlightRadar::renderSideInfo(Display& display) {
 }
 
 void FlightRadar::renderGraph(Display& display) {
-    display.getDisplay().fillCircle(60, 64, circle_radius_ + 4, ST7735_BLACK);
 
     // Circles
     display.getDisplay().drawCircle(60, 64, circle_radius_, FLIGHT_DARK_GREEN);

@@ -11,7 +11,7 @@ class App {
     virtual void run() = 0;
     virtual void stop() = 0;
 
-    virtual void renderScreenshot(Display& display) = 0;
+    virtual void render(Display& display) = 0;
     virtual void prepareScreenshot() {}
     virtual void finishScreenshot() {}
 

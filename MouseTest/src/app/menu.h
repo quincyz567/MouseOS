@@ -16,7 +16,7 @@ class Menu : public App {
 
     App* getSelectedApp();
 
-    void renderScreenshot(Display& display) override;
+    void render(Display& display) override;
     void prepareScreenshot() override;
     void finishScreenshot() override;
 

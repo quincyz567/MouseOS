@@ -21,9 +21,8 @@ void StockChart::start() {
     curr_active_prices_.reserve(393);
     last_min_time = context_.uptime;
     last_price_time = context_.uptime;
-
-    renderActiveSymbol();
-    renderArrows(context_.display);
+    fetchFullData();
+    context_.display.requestRefresh();
 }
 
 void StockChart::run() {
@@ -32,19 +31,25 @@ void StockChart::run() {
     // else if 5s, ONLY update price and chg
     if (context_.joy.isLeft()) {
         switchSymbol(true);
+        fetchFullData();
+        context_.display.requestRefresh();
         last_min_time = context_.uptime;
         last_price_time = context_.uptime;
     } else if (context_.joy.isRight()) {
         switchSymbol(false);
+        fetchFullData();
+        context_.display.requestRefresh();
         last_min_time = context_.uptime;
         last_price_time = context_.uptime;
     } else if (context_.uptime - last_min_time >= 60000) {
+        fetchFullData();
+        context_.display.requestRefresh();
         last_min_time = context_.uptime;
         last_price_time = context_.uptime;
-        renderActiveSymbol();
     } else if (context_.uptime - last_price_time >= 5000) {
+        fetchActivePriceAndChg();
+        context_.display.requestRefresh();
         last_price_time = context_.uptime;
-        renderActivePriceAndChg();
     }
 }
 
@@ -65,12 +70,12 @@ void StockChart::stop() {
 
 }
 
-void StockChart::renderActivePriceAndChg() {
+void StockChart::fetchActivePriceAndChg() {
 
     bool request_success = false;
     for (uint8_t i = 0; i < 3; i++) {
         Serial.println("========Trying " + String(i) + " time========");
-        if (fetchPriceAndChg()) {
+        if (requestPriceAndChg()) {
             request_success = true;
             break;
         }
@@ -83,73 +88,10 @@ void StockChart::renderActivePriceAndChg() {
         return;
     }
 
-    renderCurrPriceAndChg(context_.display);
-}
-
-void StockChart::renderActiveSymbol() {
-    curr_active_prices_.clear();
-
-    
-
-    bool request_success = false;
-    for (uint8_t i = 0; i < 3; i++) {
-        Serial.println("========Trying " + String(i) + " time========");
-        if (fetchFullData()) {
-            request_success = true;
-            break;
-        }
-        delay(500);
-    }
-
-    if (!request_success) {
-        Serial.println("[ERROR] Fucking request failure! Have retried 3 times!");
-        return;
-    }
-
-    
-    renderChart(context_.display);
-
-    
-    renderSymbol(context_.display);
-
-    
-    renderCurrPriceAndChg(context_.display);
-
-    
-    renderIndicators(context_.display);
-}
-
-void StockChart::renderScreenshot(Display& display) {
-
-    renderChart(display);
-
-    renderSymbol(display);
-
-    renderCurrPriceAndChg(display);
-
-    renderIndicators(display);
-
-    renderArrows(display);
-}
-
-void StockChart::prepareScreenshot() {
-    http.end();
-    client.stop();
-}
-
-void StockChart::finishScreenshot() {}
-
-void StockChart::switchSymbol(bool left) {
-    if (left) {
-        curr_active_symbol_ = (curr_active_symbol_ - 1 + symbols_.size()) % symbols_.size();
-    } else {
-        curr_active_symbol_ = (curr_active_symbol_ + 1) % symbols_.size();
-    }
-    renderActiveSymbol();
 }
 
 // Return whether request is sucessful and we get real data
-bool StockChart::fetchPriceAndChg() {
+bool StockChart::requestPriceAndChg() {
 
     // We decide not implementing incremental update...
     // https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=1d&interval=1d
@@ -218,8 +160,31 @@ bool StockChart::fetchPriceAndChg() {
     return true;
 }
 
+
+
+
+void StockChart::fetchFullData() {
+    curr_active_prices_.clear();
+
+    bool request_success = false;
+    for (uint8_t i = 0; i < 3; i++) {
+        Serial.println("========Trying " + String(i) + " time========");
+        if (requestFullData()) {
+            request_success = true;
+            break;
+        }
+        delay(500);
+    }
+
+    if (!request_success) {
+        Serial.println("[ERROR] Fucking request failure! Have retried 3 times!");
+        return;
+    }
+
+}
+
 // Return whether request is sucessful and we get real data
-bool StockChart::fetchFullData() {
+bool StockChart::requestFullData() {
 
     unsigned long full_test_start = millis();
 
@@ -321,18 +286,42 @@ bool StockChart::fetchFullData() {
     return true;
 }
 
+
+
+
+void StockChart::render(Display& display) {
+
+    renderChart(display);
+
+    renderSymbol(display);
+
+    renderCurrPriceAndChg(display);
+
+    renderIndicators(display);
+
+    renderArrows(display);
+}
+
+void StockChart::prepareScreenshot() {
+    http.end();
+    client.stop();
+}
+
+void StockChart::finishScreenshot() {}
+
+void StockChart::switchSymbol(bool left) {
+    if (left) {
+        curr_active_symbol_ = (curr_active_symbol_ - 1 + symbols_.size()) % symbols_.size();
+    } else {
+        curr_active_symbol_ = (curr_active_symbol_ + 1) % symbols_.size();
+    }
+}
+
+
+
 void StockChart::renderChart(Display& display) {
-
-    chart.clearChart(display);
-
-
     chart.setColor(color_);
-
-    
-
     chart.render(display);
-
-    
 }
 
 void StockChart::renderSymbol(Display& display) {

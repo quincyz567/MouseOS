@@ -6,7 +6,7 @@
 
 void syncTime() {
     configTzTime(
-        "CST6CDT,M3.2.0/2,M11.1.0/2",
+        "CST-8",
         "pool.ntp.org",
         "time.google.com");
 

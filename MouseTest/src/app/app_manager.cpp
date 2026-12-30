@@ -15,7 +15,6 @@ AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Wid
 
 void AppManager::startApp(App& app) {
     clear_active_app();
-    clearDisplay(app_context_.display, app.getBgColor());
 
     active_apps_ = &app;
     active_apps_->start();
@@ -44,30 +43,30 @@ void AppManager::screenshot() {
 
     {
         // Try to allocate buffer
-        SegmentedGFX segmented_gfx;
+        // SegmentedGFX segmented_gfx(64);
 
-        if (!segmented_gfx.getBuffer()) {
-            Serial.println("Insufficient memory!");
-            printMemInfo();
-        } else {
+        // if (!segmented_gfx.getBuffer()) {
+        //     Serial.println("Insufficient memory!");
+        //     printMemInfo();
+        // } else {
 
-            Display canvas_display(segmented_gfx);
+        // }
 
-            auto getRow = [&](unsigned y) -> const uint16_t* {
-                // only render when y == 0 or y == 64
-                if (y % 64 == 0) {
-                    segmented_gfx.setY_offset(y);
-                    segmented_gfx.clearDisplay();
-                    render(canvas_display);
-                }
+        Display& display = app_context_.display;
+        SegmentedGFX& canvas = display.getDisplay();
 
-                return segmented_gfx.getBuffer() + (y % 64) * 160;
-            };
+        auto getRow = [&](unsigned y) -> const uint16_t* {
+            if (y % 16 == 0) {
+                canvas.setY_offset(y);
+                canvas.clearDisplay();
+                render(display);
+            }
 
-            // Export to PNG format
-            svpng(Serial, 160, 128, getRow, 0);
+            return canvas.getBuffer() + (y % 16) * 160;
+        };
 
-        }
+        // Export to PNG format
+        svpng(Serial, 160, 128, getRow, 0);
     }
 
     // We are done!
@@ -94,18 +93,14 @@ void AppManager::renderWidget(Display& display) {
     }
 }
 
-void AppManager::clearDisplay(Display& display, uint16_t bgColor) {
-    display.clearRegion(0, 0, 160, 128, bgColor);
-}
 
 const char* AppManager::getActiveAppName() const {
     return active_apps_->get_app_name();
 }
 
 void AppManager::render(Display& display) {
-    // Render screenshot
-    active_apps_->renderScreenshot(display);
+    active_apps_->render(display);
     for (const auto& widget : widgets_) {
-        widget->renderScreenshot(display);
+        widget->render(display);
     }
 }

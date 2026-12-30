@@ -12,11 +12,8 @@ class SelectionView : public View {
                   bool large_font_, uint16_t bgColor, uint16_t selectedBgColor,
                   uint8_t items_gap, const Container& items);
 
-    void renderArrow(Display& display);
-
     
     void render(Display& display);
-
 
     void moveUp(Display& display);
 

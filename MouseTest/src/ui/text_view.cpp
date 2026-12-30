@@ -53,9 +53,6 @@ void TextView::setBgColor(uint16_t color) {
     bgColor_ = color;
 }
 
-void TextView::clear(Display& display) {
-    display.clearRegion(bound_.x1, bound_.y1, bound_.w, bound_.h, bgColor_);
-}
 
 void TextView::render(Display& display, const String& text) {
     if (!isVisible_)
@@ -65,7 +62,6 @@ void TextView::render(Display& display, const String& text) {
     TextBound measurement;
 
     auto& d = display.getDisplay();
-    clear(display);
 
     d.setTextColor(color_, bgColor_);
     d.setTextSize(textSize_);

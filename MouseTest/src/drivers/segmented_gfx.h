@@ -3,7 +3,7 @@
 
 class SegmentedGFX : public Adafruit_GFX {
   public:
-    SegmentedGFX() : Adafruit_GFX(160, 128), canvas_(160, 64) {}
+    SegmentedGFX(uint16_t height) : Adafruit_GFX(160, 128), canvas_(160, height) {}
 
     void setY_offset(int16_t offset) { y_offset_ = offset; }
 

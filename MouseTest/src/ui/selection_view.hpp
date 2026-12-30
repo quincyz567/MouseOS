@@ -29,10 +29,6 @@ void SelectionView<Container>::render(Display& display) {
     select(display, curr_page_selected_idx_);
 }
 
-template <typename Container>
-void SelectionView<Container>::renderArrow(Display& display) {
-    // display.getDisplay().fillTriangle(, ST7735_GRAY);
-}
 
 template <typename Container>
 void SelectionView<Container>::moveUp(Display& display) {

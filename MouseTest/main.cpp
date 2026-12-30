@@ -1,8 +1,10 @@
+#include "esp_heap_caps.h"
+#include "esp_system.h"
 #include "src/app/app_manager.h"
 #include "src/app/clock.h"
+#include "src/app/flight_radar.h"
 #include "src/app/menu.h"
 #include "src/app/simple_controller.h"
-#include "src/app/flight_radar.h"
 #include "src/app/stock.h"
 #include "src/drivers/button.h"
 #include "src/drivers/display.h"
@@ -16,6 +18,7 @@
 #include "src/ui/text_view.h"
 #include "src/ui/widgets/battery_widget.hpp"
 #include "src/ui/widgets/clock_widget.hpp"
+#include "src/ui/widgets/network_widget.hpp"
 #include "src/utility.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -28,14 +31,10 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 #include <time.h>
-#include "esp_system.h"
-#include "src/ui/widgets/network_widget.hpp"
-#include "esp_heap_caps.h"
 
 volatile size_t failed_size = 0;
 volatile uint32_t failed_caps = 0;
 const char* volatile failed_func = nullptr;
-
 
 static void onAllocFailed(size_t size, uint32_t caps,
                           const char* function_name) {
@@ -43,7 +42,6 @@ static void onAllocFailed(size_t size, uint32_t caps,
     failed_caps = caps;
     failed_func = function_name;
 }
-
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
@@ -80,15 +78,15 @@ ClockWidget clock_widget_;
 BatteryWidget battery_widget_;
 NetworkWidget network_widget_;
 
-
 Menu menu_({&stock_chart_, &simple_controller_, &flight_radar_}, app_context_);
 
 AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_, &network_widget_});
 
 uint32_t last_time_print_heap_chunk_info = 0;
 
-
 void setup() {
+
+    display.setRenderCallback([](Display& target) { app_manager_.render(target);});
 
     simple_controller_.initUSB();
 
@@ -107,8 +105,6 @@ void setup() {
     joy.init();
     motion.init();
     motion.setRange(AccelRange::G4);
-
-    
 
     while (!wifi.isConnected()) {
         if (millis() - start >= 10000) {
@@ -140,10 +136,7 @@ void setup() {
     syncTime();
     setup_power();
 
-
     Serial.printf("Reset reason: %d\n", esp_reset_reason());
-
-
 
     // display.getDisplay().fillScreen(BIOS_BLUE);
 
@@ -167,18 +160,11 @@ void loop() {
     // Should be moved to task manager (TODO)
     wifi.run();
 
-    // Serial.println(app_manager_.getActiveAppName());
 
     app_context_.update();
 
-    // if (app_context_.uptime - last_time_print_heap_chunk_info > 1000) {
-    //     printMemInfo();
-    //     last_time_print_heap_chunk_info = app_context_.uptime;
-    // }
-
-    
-
     app_manager_.run();
+    display.run();
 
     // Start the app we want
     if (app_manager_.in_menu() && app_context_.buttonA.justReleased() && !comboActive && !buttonLock) {
@@ -221,7 +207,6 @@ void loop() {
 
     // ===========================================================
 
-
     // if (buttonA.justReleased()) {
     //     stock_chart.printErrorCollection();
     // }
@@ -238,7 +223,6 @@ void loop() {
     // if (!buttonA.isPressed() && !buttonB.isPressed() && comboActive) {
     //     comboActive = false;
     // }
-
 
     /*
     buttonA.update();

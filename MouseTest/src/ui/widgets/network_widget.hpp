@@ -15,7 +15,6 @@ class NetworkWidget : public Widget {
 
 
     void render(Display& display) override {
-        clear(display);
 
         if (level_ == 0) {
             display.getDisplay().drawBitmap(93, 5, wifi_icons_[0], 8, 7, 0x4208);
@@ -30,20 +29,12 @@ class NetworkWidget : public Widget {
         render(display);
     }
 
-    void renderScreenshot(Display& display) override {
-        render(display);
-    }
-
-    void clear(Display& display) {
-        display.clearRegion(93, 5, 8, 7, bgColor_);
-    }
-
     void updateWidget(AppContext& context) {
         last_update_time = context.uptime;
         uint8_t level = context.wifi.getSignalLevel();
         if (level != level_) {
             level_ = level;
-            render(context.display);
+            context.display.requestRefresh();
         }
     }
 

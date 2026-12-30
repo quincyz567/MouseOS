@@ -8,7 +8,7 @@
 SimpleController::SimpleController(AppContext& context) : App("SimpleController", context) {}
 
 void SimpleController::start() {
-    render(context_.display);
+    context_.display.requestRefresh();
 }
 
 void SimpleController::run() {
@@ -58,9 +58,6 @@ void SimpleController::initUSB() {
     USB.begin();
 }
 
-void SimpleController::renderScreenshot(Display& display) {
-    render(display);
-}
 
 void SimpleController::render(Display& display) {
     title_.render(display, "Your simple controller is running!");

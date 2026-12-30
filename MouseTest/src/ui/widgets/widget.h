@@ -17,7 +17,6 @@ class Widget {
 
         virtual void render(Display& display, uint16_t bgColor) = 0;
 
-        virtual void renderScreenshot(Display& display) = 0;
 
     protected:
 

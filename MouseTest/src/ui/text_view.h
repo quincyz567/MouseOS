@@ -42,8 +42,6 @@ class TextView : public View {
 
     void setBgColor(uint16_t color);
 
-    void clear(Display& display);
-
     void render(Display& display, const String& text);
 
   private:

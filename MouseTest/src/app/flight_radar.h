@@ -45,7 +45,7 @@ class FlightRadar : public App {
 
     void prepareScreenshot() override;
 
-    void renderScreenshot(Display& display) override;
+    void render(Display& display) override;
 
   private:
     void switchActiveFlight(bool left);
@@ -125,7 +125,7 @@ class FlightRadar : public App {
     uint32_t active_hex_ = 0;
     size_t active_idx_ = 0;
 
-    static constexpr uint16_t range_ = 20;
+    static constexpr uint16_t range_ = 15;
 
     uint32_t last_update_time_ = 0;
     uint32_t last_cache_time_ = 0;

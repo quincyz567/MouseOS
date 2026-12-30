@@ -18,7 +18,7 @@ class Clock : public App {
 
     void renderClock(Display& display, uint16_t bgColor);
 
-    void renderScreenshot(Display& display) override;
+    void render(Display& display) override;
 
     void prepareScreenshot() override;
 

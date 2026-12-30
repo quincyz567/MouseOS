@@ -4,16 +4,16 @@
 Menu::Menu(const std::array<App*, 3>& apps, AppContext& context) : App("Menu", BIOS_BLUE, context), apps_(apps) {}
 
 void Menu::start() {
-    app_selection_.render(context_.display);
-    title_.render(context_.display, "MouseOS");
-    context_.display.getDisplay().drawFastHLine(5, 30, 150, ST7735_WHITE);
+    context_.display.requestRefresh();
 }
 
 void Menu::run() {
     if (context_.joy.toDown()) {
         app_selection_.moveDown(context_.display);
+        context_.display.requestRefresh();
     } else if (context_.joy.toUp()) {
         app_selection_.moveUp(context_.display);
+        context_.display.requestRefresh();
     }
 }
 
@@ -28,8 +28,8 @@ App* Menu::getSelectedApp() {
 }
 
 
-void Menu::renderScreenshot(Display& display) {
-    display.clearRegion(0, 0, display.getWidth(), display.getHeight(), bgColor_);
+void Menu::render(Display& display) {
+    display.getDisplay().fillScreen(bgColor_);
     app_selection_.render(display);
     title_.render(display, "MouseOS");
     display.getDisplay().drawFastHLine(5, 30, 150, ST7735_WHITE);
