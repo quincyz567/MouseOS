@@ -24,7 +24,6 @@ class SelectionView : public View {
 
     uint8_t getSelection() const ;
 
-    void screenshot();
 
   private:
     void updateBgColor(Display& display, bool is_up);

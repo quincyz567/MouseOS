@@ -2,4 +2,7 @@
 #include <Arduino.h>
 #include <cmath>
 
-void svpng(Print& out, unsigned w, unsigned h, uint16_t* img, int alpha);
+template <typename RowProvider>
+void svpng(Print& out, unsigned w, unsigned h, RowProvider getRow, int alpha);
+
+#include "png_encoder.hpp"

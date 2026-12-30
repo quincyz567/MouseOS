@@ -1,6 +1,5 @@
 #include "selection_view.h"
 #include "../utility.h"
-#include "../drivers/png_encoder.h"
 
 template <typename Container>
 SelectionView<Container>::SelectionView(uint8_t x, uint8_t y,
@@ -23,30 +22,6 @@ SelectionView<Container>::SelectionView(uint8_t x, uint8_t y,
     }
 }
 
-template <typename Container>
-void SelectionView<Container>::screenshot() {
-    GFXcanvas16 canvas(160, 128);
-    if (!canvas.getBuffer()) {
-        Serial.println("Insufficient memory!");
-        printMemInfo();
-    } else {
-        Display canvas_display(canvas);
-
-        // Render screenshot
-        canvas.fillScreen(bgColor_);
-        render(canvas_display);
-
-
-        // TEST: REMOVE BEFORE DEPLOY
-        // app_context_.display.clearRegion(0, 0, 160, 128);
-        // delay(2000);
-        // app_context_.display.getDisplay().drawRGBBitmap(0, 0, canvas.getBuffer(), canvas.width(), canvas.height());
-        // delay(10000);
-
-        // Export to PNG format
-        svpng(Serial, 160, 128, canvas.getBuffer(), 0);
-    }
-}
 
 template <typename Container>
 void SelectionView<Container>::render(Display& display) {

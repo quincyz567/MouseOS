@@ -1,4 +1,5 @@
 #pragma once
+#include <WiFiMulti.h>
 
 class Wifi {
     public:
@@ -6,11 +7,20 @@ class Wifi {
 
         void init();
 
+        void run();
+
         void disconnect();
 
         bool isConnected() const;
 
+        uint8_t getSignalLevel() const;
+
     private:
-        const char* ssid_ = "HEREs Wifi";
-        const char* password_ = "Bistre-Mandrill0";
+
+        WiFiMulti wifiMulti_;
+
+        uint32_t last_reconnect_time_ = 0;
+        
+        static constexpr uint32_t reconnect_interval_ = 5000;
+
 };

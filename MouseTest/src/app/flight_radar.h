@@ -6,17 +6,19 @@
 #include <HTTPClient.h>
 #include <Network.h>
 #include <NetworkClient.h>
-#include <NetworkClientSecure.h>
+#include "../drivers/mouse_tls_client.h"
 
 struct Flight {
     uint32_t hex;
-    char flight[10];
-    char type[10];
+    char flight[9];
+    char type[7];
     uint16_t gs;
     float track;
     uint16_t alt;
     float dst; // r
     float dir; // theta
+    float lat;
+    float lon;
 
     void clear() {
         *this = Flight{};
@@ -24,8 +26,10 @@ struct Flight {
 };
 
 struct Route {
-    char origin[5];
-    char dest[5];
+    char flight[9];
+    char origin[5] = "----";
+    char dest[5] = "----";
+
     void clear() {
         *this = Route{};
     }
@@ -49,8 +53,11 @@ class FlightRadar : public App {
     void updateIdx();
 
     bool requstBasicInfo();
-
     bool fetchBasicInfo();
+
+    bool requestRouteInfo();
+    bool fetchRouteInfo();
+
 
     void renderPlane(Display& display, const Flight& flight, uint16_t color);
 
@@ -64,8 +71,20 @@ class FlightRadar : public App {
                     uint16_t x2, uint16_t y2, uint16_t x3, uint16_t y3);
 
   private:
-    NetworkClientSecure client;
+    // adsb.fi — HTTPS
+    MouseTLSClient client;
     HTTPClient http;
+
+    // adsb.im — HTTP
+    NetworkClient route_client;
+    HTTPClient route_http;
+
+  private:
+    size_t hash(const char* flight);
+
+    Route* find(const char* flight);
+
+    void insert(const Route& r);
 
   private:
     TextView flight_sign_{0, 1, FLIGHT_YELLOE, View::Alignment::LEFT, 0};
@@ -85,22 +104,35 @@ class FlightRadar : public App {
 
   private:
     // latitude and longitute of observation point
-    static constexpr float obs_lat_ = 40.06;
-    static constexpr float obs_lon_ = -88.14;
+    // Champaign
+    // static constexpr float obs_lat_ = 40.06;
+    // static constexpr float obs_lon_ = -88.14;
+
+    // Shunde
+    static constexpr float obs_lat_ = 22.78;
+    static constexpr float obs_lon_ = 113.34;
+
+
 
     // Shenzhen
     // static constexpr float obs_lat_ = 37.64;
     // static constexpr float obs_lon_ = -120.99;
 
+    static constexpr size_t cache_size_ = 128;
     std::vector<Flight> flights_;
+    Route cache_routes_[cache_size_] = {};
 
     uint32_t active_hex_ = 0;
     size_t active_idx_ = 0;
-    Route active_route_;
 
-    uint16_t range_ = 30;
+    static constexpr uint16_t range_ = 15;
 
     uint32_t last_update_time_ = 0;
+    uint32_t last_cache_time_ = 0;
+
+    static constexpr uint32_t update_inverval_ = 5000;
+    static constexpr uint32_t cache_interval = 32000;
+
 
     // Maximum number of flight in the range without
     // resizing vector

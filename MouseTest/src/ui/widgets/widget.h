@@ -11,7 +11,7 @@ class Widget {
 
         virtual void run(AppContext& context) = 0;
 
-        virtual void set_bgColor(uint16_t bgColor) = 0;
+        virtual void set_bgColor(uint16_t bgColor) { bgColor_ = bgColor; }
 
         virtual void render(Display& display) = 0;
 

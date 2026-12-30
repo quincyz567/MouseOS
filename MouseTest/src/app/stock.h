@@ -9,7 +9,7 @@
 #include <HTTPClient.h>
 #include <Network.h>
 #include <NetworkClient.h>
-#include <NetworkClientSecure.h>
+#include "../drivers/mouse_tls_client.h"
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -107,7 +107,7 @@ class StockChart : public App {
 
     ChartView<float> chart{5, 35, 154, 114, color_, bgColor_, 20, 8, 1, curr_active_prices_};
 
-    NetworkClientSecure client;
+    MouseTLSClient client;
 
     HTTPClient http;
 

@@ -1,5 +1,6 @@
 #include "app_manager.h"
 #include "../drivers/png_encoder.h"
+#include "../drivers/segmented_gfx.h"
 #include "../utility.h"
 #include "app.h"
 #include "app_context.h"
@@ -9,7 +10,7 @@
 #include "clock.h"
 #include "menu.h"
 
-AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 2>& widgets)
+AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 3>& widgets)
     : app_context_(app_context), menu_(menu), widgets_(widgets), active_apps_(&menu) {}
 
 void AppManager::startApp(App& app) {
@@ -25,7 +26,7 @@ void AppManager::startApp(App& app) {
 void AppManager::run() {
     active_apps_->run();
     for (const auto& widget : widgets_) {
-        widget -> run(app_context_);
+        widget->run(app_context_);
     }
 }
 
@@ -43,21 +44,28 @@ void AppManager::screenshot() {
 
     {
         // Try to allocate buffer
-        GFXcanvas16 canvas(160, 128);
-        if (!canvas.getBuffer()) {
+        SegmentedGFX segmented_gfx;
+
+        if (!segmented_gfx.getBuffer()) {
             Serial.println("Insufficient memory!");
             printMemInfo();
         } else {
-            Display canvas_display(canvas);
 
-            // Render screenshot
-            active_apps_->renderScreenshot(canvas_display);
-            for (const auto& widget : widgets_) {
-                widget -> renderScreenshot(canvas_display);
-            }
+            Display canvas_display(segmented_gfx);
+
+            auto getRow = [&](unsigned y) -> const uint16_t* {
+                if (y % 64 == 0) {
+                    segmented_gfx.setY_offset(y);
+                    segmented_gfx.clearDisplay();
+                    render(canvas_display);
+                }
+
+                return segmented_gfx.getBuffer() + (y % 64) * 160;
+            };
 
             // Export to PNG format
-            svpng(Serial, 160, 128, canvas.getBuffer(), 0);
+            svpng(Serial, 160, 128, getRow, 0);
+
         }
     }
 
@@ -81,7 +89,7 @@ void AppManager::clear_active_app() {
 
 void AppManager::renderWidget(Display& display) {
     for (const auto& widget : widgets_) {
-        widget -> render(display, active_apps_->getBgColor());
+        widget->render(display, active_apps_->getBgColor());
     }
 }
 
@@ -90,5 +98,13 @@ void AppManager::clearDisplay(Display& display, uint16_t bgColor) {
 }
 
 const char* AppManager::getActiveAppName() const {
-    return active_apps_ -> get_app_name();
+    return active_apps_->get_app_name();
+}
+
+void AppManager::render(Display& display) {
+    // Render screenshot
+    active_apps_->renderScreenshot(display);
+    for (const auto& widget : widgets_) {
+        widget->renderScreenshot(display);
+    }
 }

@@ -49,21 +49,14 @@ class ChartView : public View {
     void render(Display& display) {
 
         if (data_.empty()) {
-            Serial.println("Fucking empty data!");
             return;
         }
-            
-
-        Serial.println(__LINE__);
 
 
         if (!isVisible_) {
-            Serial.println("Fucking not visible!");
             return;
         }
-            
-
-        Serial.println(__LINE__);
+        
 
         drawDash(display);
 
@@ -72,14 +65,10 @@ class ChartView : public View {
         //                               y_end_ - y_ + 1,
         //                               color_);
 
-        Serial.println(__LINE__);
-
 
         auto [minIt, maxIt] = std::minmax_element(data_.begin(), data_.end());
         currMin_ = *minIt;
         currMax_ = *maxIt;
-
-        Serial.println(__LINE__);
 
         renderHelper(display);
     }

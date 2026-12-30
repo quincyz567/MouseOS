@@ -31,6 +31,11 @@ void printMemInfo() {
     Serial.print("Heap_Max_Chunk:\t");
     Serial.println(ESP.getMaxAllocHeap()); // 最大连续可分配内存块
 
+    Serial.printf("Failed size: %u\n", (unsigned)failed_size);
+    Serial.printf("Failed caps: 0x%08X\n", (unsigned)failed_caps);
+    Serial.printf("Failed func: %s\n",
+                  failed_func ? failed_func : "None");
+
     /*
     Serial.print("Heap_Chunk_Info:\n");
     // heap_caps_dump(MALLOC_CAP_8BIT);

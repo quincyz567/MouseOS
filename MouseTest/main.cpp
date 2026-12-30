@@ -29,6 +29,21 @@
 #include <esp_rom_sys.h>
 #include <time.h>
 #include "esp_system.h"
+#include "src/ui/widgets/network_widget.hpp"
+#include "esp_heap_caps.h"
+
+volatile size_t failed_size = 0;
+volatile uint32_t failed_caps = 0;
+const char* volatile failed_func = nullptr;
+
+
+static void onAllocFailed(size_t size, uint32_t caps,
+                          const char* function_name) {
+    failed_size = size;
+    failed_caps = caps;
+    failed_func = function_name;
+}
+
 
 constexpr uint8_t kButtonAPin = 13;
 constexpr uint8_t kButtonBPin = 0;
@@ -49,6 +64,7 @@ AppContext app_context_{
     motion,
     buttonA,
     buttonB,
+    wifi,
     0,
     0};
 
@@ -62,11 +78,12 @@ FlightRadar flight_radar_(app_context_);
 // Widgets
 ClockWidget clock_widget_;
 BatteryWidget battery_widget_;
+NetworkWidget network_widget_;
 
 
 Menu menu_({&stock_chart_, &simple_controller_, &flight_radar_}, app_context_);
 
-AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_});
+AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_, &network_widget_});
 
 uint32_t last_time_print_heap_chunk_info = 0;
 
@@ -101,6 +118,10 @@ void setup() {
 
         delay(10);
     }
+
+    heap_caps_register_failed_alloc_callback(onAllocFailed);
+
+    network_widget_.updateWidget(app_context_);
 
     Serial.printf("WiFi connected in %lu ms\n",
                   millis() - start);
@@ -142,6 +163,9 @@ void setup() {
 }
 
 void loop() {
+
+    // Should be moved to task manager (TODO)
+    wifi.run();
 
     // Serial.println(app_manager_.getActiveAppName());
 
@@ -197,7 +221,6 @@ void loop() {
 
     // ===========================================================
 
-    // Serial.println(__LINE__);
 
     // if (buttonA.justReleased()) {
     //     stock_chart.printErrorCollection();
@@ -216,7 +239,6 @@ void loop() {
     //     comboActive = false;
     // }
 
-    // Serial.println(__LINE__);
 
     /*
     buttonA.update();

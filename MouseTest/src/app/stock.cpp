@@ -89,7 +89,7 @@ void StockChart::renderActivePriceAndChg() {
 void StockChart::renderActiveSymbol() {
     curr_active_prices_.clear();
 
-    Serial.println(__LINE__);
+    
 
     bool request_success = false;
     for (uint8_t i = 0; i < 3; i++) {
@@ -106,16 +106,16 @@ void StockChart::renderActiveSymbol() {
         return;
     }
 
-    Serial.println(__LINE__);
+    
     renderChart(context_.display);
 
-    Serial.println(__LINE__);
+    
     renderSymbol(context_.display);
 
-    Serial.println(__LINE__);
+    
     renderCurrPriceAndChg(context_.display);
 
-    Serial.println(__LINE__);
+    
     renderIndicators(context_.display);
 }
 
@@ -209,7 +209,7 @@ bool StockChart::fetchPriceAndChg() {
     curr_active_stock_meta_.change_ = chg;
     color_ = (curr_active_stock_meta_.change_ >= 0) ? ST7735_GREEN : ST7735_RED;
 
-    Serial.println(__LINE__);
+    
     Serial.println(String(price));
     Serial.println(String(chg));
 
@@ -325,15 +325,14 @@ void StockChart::renderChart(Display& display) {
 
     chart.clearChart(display);
 
-    Serial.println(__LINE__);
 
     chart.setColor(color_);
 
-    Serial.println(__LINE__);
+    
 
     chart.render(display);
 
-    Serial.println(__LINE__);
+    
 }
 
 void StockChart::renderSymbol(Display& display) {

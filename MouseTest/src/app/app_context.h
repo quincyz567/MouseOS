@@ -3,6 +3,7 @@
 #include "../drivers/display.h"
 #include "../drivers/joystick.h"
 #include "../drivers/motion_driver.h"
+#include "../drivers/wifi.h"
 
 struct AppContext {
     Display& display;
@@ -10,6 +11,7 @@ struct AppContext {
     MotionDriver& motion;
     Button& buttonA;
     Button& buttonB;
+    Wifi& wifi;
     uint32_t uptime = 0;
     time_t timestamp = 0;
     struct tm timeInfo{};
