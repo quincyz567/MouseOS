@@ -11,7 +11,7 @@
 #include <cstring>
 
 FlightRadar::FlightRadar(AppContext& context) : App("FlightRadar", context) {
-    client.setInsecure();
+    context_.client.setInsecure();
     http.setReuse(true);
 }
 
@@ -35,20 +35,22 @@ void FlightRadar::run() {
         dirty = true;
     }
 
+    if (context_.buttonA.justReleased()) {
+
+    }
+
     if (context_.uptime - last_update_time_ >= update_inverval_) {
         last_update_time_ = context_.uptime;
 
-        if (fetchBasicInfo()) {
-            updateIdx();
-            dirty = true;
-        }
+        fetchBasicInfo();
+        updateIdx();
+        dirty = true;
     }
 
     if (context_.uptime - last_cache_time_ >= cache_interval) {
         last_cache_time_ = context_.uptime;
-        if (fetchRouteInfo()) {
-            dirty = true;
-        }
+        fetchRouteInfo();
+        dirty = true;
     }
 
     if (dirty)
@@ -57,7 +59,7 @@ void FlightRadar::run() {
 
 void FlightRadar::stop() {
     http.end();
-    client.stop();
+    context_.client.stop();
 
     route_http.end();
     route_client.stop();
@@ -73,14 +75,22 @@ void FlightRadar::stop() {
 
 void FlightRadar::prepareScreenshot() {
     http.end();
-    client.stop();
+    context_.client.stop();
 
     route_http.end();
     route_client.stop();
 }
 
 void FlightRadar::render(Display& display) {
-    renderGraph(display);
+
+    switch (page_) {
+        case Page::Radar:
+            renderGraph(display);
+            break;
+        case Page::Settings:
+
+            break;
+    }
 }
 
 void FlightRadar::updateIdx() {
@@ -127,7 +137,7 @@ bool FlightRadar::requstBasicInfo() {
 
     Serial.println(url);
 
-    http.begin(client, url);
+    http.begin(context_.client, url);
     http.setUserAgent("MouseOS/1.0");
     http.addHeader("Accept", "application/json");
     http.setTimeout(10000);
@@ -143,7 +153,7 @@ bool FlightRadar::requstBasicInfo() {
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
         printMemInfo();
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -166,6 +176,7 @@ bool FlightRadar::requstBasicInfo() {
     filter["dir"] = true;
     filter["lat"] = true;
     filter["lon"] = true;
+    filter.shrinkToFit();
 
     // ReadLoggingStream logging_stream(response_stream, Serial);
 
@@ -173,12 +184,14 @@ bool FlightRadar::requstBasicInfo() {
     response_stream.setTimeout(10000);
 
     float scale = 55.0f / range_;
-    std::vector<Flight> flights;
-    flights.reserve(size_);
 
     JsonDocument doc;
-    response_stream.find("\"ac\":[");
-    
+    if (!response_stream.find("\"ac\":[")) {
+        http.end();
+        context_.client.stop();
+        return false;
+    }
+    flights_.clear();
 
     do {
 
@@ -195,10 +208,11 @@ bool FlightRadar::requstBasicInfo() {
                 Serial.printf("Available after 500ms: %d\n",
                               raw_stream.available());
 
-                Serial.printf("Connected: %d\n", client.connected());
+                Serial.printf("Connected: %d\n", context_.client.connected());
             }
             printMemInfo();
-            client.stop();
+            flights_.clear();
+            context_.client.stop();
             http.end();
             return false;
         }
@@ -209,10 +223,6 @@ bool FlightRadar::requstBasicInfo() {
             continue;
         }
 
-        // ONLY store what we want, discard the rest of them...
-        if (flights.size() >= size_) {
-            break;
-        }
 
         Flight f{};
 
@@ -242,21 +252,25 @@ bool FlightRadar::requstBasicInfo() {
         if (radius + plane_circle_radius_ >= 55)
             continue;
 
-        flights.push_back(f);
+        flights_.push_back(f);
+
+        // ONLY store what we want, discard the rest of them...
+        if (flights_.size() >= size_) {
+            break;
+        }
 
     } while (response_stream.findUntil(",", "]"));
 
-    Serial.println(flights.size());
+    Serial.println(flights_.size());
 
     http.end();
 
-    flights_ = std::move(flights);
     return true;
 }
 
 bool FlightRadar::fetchBasicInfo() {
     for (uint8_t i = 0; i < 3; i++) {
-        Serial.println("========Trying " + String(i) + " time========");
+        Serial.println("========Trying Basic" + String(i) + " time========");
         if (requstBasicInfo()) {
             return true;
         }
@@ -299,16 +313,14 @@ bool FlightRadar::requestRouteInfo() {
     const char* keys[] = {"Transfer-Encoding"};
     route_http.collectHeaders(keys, 1);
 
-
     int status;
     {
         String payload;
         serializeJson(body, payload);
         body.clear();
 
-        status = route_http.POST(payload);
+        status = route_http.POST(std::move(payload));
     }
-
 
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
@@ -329,6 +341,7 @@ bool FlightRadar::requestRouteInfo() {
     filter["airport_codes"] = true;
     filter["callsign"] = true;
     filter["plausible"] = true;
+    filter.shrinkToFit();
 
     // ReadLoggingStream logging_stream(response_stream, Serial);
 
@@ -354,14 +367,13 @@ bool FlightRadar::requestRouteInfo() {
                 Serial.printf("Available after 500ms: %d\n",
                               raw_stream.available());
 
-                Serial.printf("Connected: %d\n", client.connected());
+                Serial.printf("Connected: %d\n", context_.client.connected());
             }
             printMemInfo();
             route_client.stop();
             route_http.end();
             return false;
         }
-
 
         JsonObject route = result.as<JsonObject>();
 
@@ -385,7 +397,6 @@ bool FlightRadar::requestRouteInfo() {
 
     } while (response_stream.findUntil(",", "]"));
 
-
     route_http.end();
 
     return true;
@@ -393,7 +404,7 @@ bool FlightRadar::requestRouteInfo() {
 
 bool FlightRadar::fetchRouteInfo() {
     for (uint8_t i = 0; i < 3; i++) {
-        Serial.println("========Trying " + String(i) + " time========");
+        Serial.println("========Trying Route" + String(i) + " time========");
         if (requestRouteInfo()) {
             return true;
         }
@@ -438,6 +449,7 @@ void FlightRadar::renderPlane(Display& display, const Flight& flight, uint16_t c
     float theta2 = theta1 + 120.0f * DEG_TO_RAD;
     float theta3 = theta1 + 240.0f * DEG_TO_RAD;
 
+    // Dots on circle
     int16_t x1 = x + roundf(plane_circle_radius_ * sinf(theta1));
     int16_t y1 = y - roundf(plane_circle_radius_ * cosf(theta1));
 
@@ -449,20 +461,40 @@ void FlightRadar::renderPlane(Display& display, const Flight& flight, uint16_t c
 
     // display.getDisplay().drawTriangle(x1, y1, x2, y2, x3, y3, color);
 
-    // Plane
-    display.getDisplay().drawLine(x1, y1, x2, y2, color);
-    display.getDisplay().drawLine(x1, y1, x3, y3, color);
+    // Radar display style with a track vector
+    display.getDisplay().fillRect(x - 1, y - 1, 3, 3, color);
+    display.getDisplay().drawLine(x, y, x1, y1, color);
 
-    if (color == FLIGHT_YELLOE) {
-        renderRect(display, color, x1, y1, x2, y2, x3, y3);
-    }
+    
+    // Radar display style Diamond
+    // display.getDisplay().drawLine(x, y - 2, x - 2, y, color);
+    // display.getDisplay().drawLine(x, y - 2, x + 2, y, color);
+    // display.getDisplay().drawLine(x, y + 2, x - 2, y, color);
+    // display.getDisplay().drawLine(x, y + 2, x + 2, y, color);
+
+
+
+
+
+
+
+    
+
+
+    // Plane
+    // display.getDisplay().drawLine(x1, y1, x2, y2, color);
+    // display.getDisplay().drawLine(x1, y1, x3, y3, color);
+
+    // if (color == FLIGHT_YELLOE) {
+    //     renderRect(display, color, x1, y1, x2, y2, x3, y3);
+    // }
 }
 
 void FlightRadar::renderSideInfo(Display& display) {
     if (flights_.empty()) {
         flight_sign_.render(display, "----");
         range_view_.render(display, String(range_) + "NM");
-        obs_pt_view_.render(display, "KCMI");
+        obs_pt_view_.render(display, "VHHH");
 
         type_view_.render(display, "----");
         ori_view_.render(display, "----");
@@ -474,7 +506,8 @@ void FlightRadar::renderSideInfo(Display& display) {
 
     flight_sign_.render(display, flights_[active_idx_].flight);
     range_view_.render(display, String(range_) + "NM");
-    obs_pt_view_.render(display, "KCMI");
+    obs_pt_view_.render(display, "VHHH");
+    flight_num_view_.render(display, String(flights_.size()));
 
     type_view_.render(display, flights_[active_idx_].type);
 
@@ -482,8 +515,9 @@ void FlightRadar::renderSideInfo(Display& display) {
     ori_view_.render(display, route ? route->origin : "----");
     dest_view_.render(display, route ? route->dest : "----");
 
-    gs_view_.render(display, String(flights_[active_idx_].gs));
+    gs_view_.render(display, String(flights_[active_idx_].gs) + "KT");
     alt_view_.render(display, String(flights_[active_idx_].alt));
+    alt_view_tag_.render(display, "FT");
 }
 
 void FlightRadar::renderGraph(Display& display) {
@@ -525,6 +559,10 @@ void FlightRadar::renderRect(Display& display, uint16_t color, uint16_t x1, uint
     display.getDisplay().drawRect(x_min - box_padding_, y_min - box_padding_,
                                   x_max - x_min + 1 + 2 * box_padding_,
                                   y_max - y_min + 1 + 2 * box_padding_, color);
+}
+
+void FlightRadar::renderSettingPage(Display& display) {
+    
 }
 
 size_t FlightRadar::hash(const char* flight) {

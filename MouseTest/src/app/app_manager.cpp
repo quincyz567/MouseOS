@@ -56,13 +56,13 @@ void AppManager::screenshot() {
         SegmentedGFX& canvas = display.getDisplay();
 
         auto getRow = [&](unsigned y) -> const uint16_t* {
-            if (y % 16 == 0) {
+            if (y % display.getBufferSize() == 0) {
                 canvas.setY_offset(y);
                 canvas.clearDisplay();
                 render(display);
             }
 
-            return canvas.getBuffer() + (y % 16) * 160;
+            return canvas.getBuffer() + (y % display.getBufferSize()) * 160;
         };
 
         // Export to PNG format

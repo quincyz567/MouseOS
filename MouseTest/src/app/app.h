@@ -15,6 +15,7 @@ class App {
     virtual void prepareScreenshot() {}
     virtual void finishScreenshot() {}
 
+    // Override with returning true when needed
     virtual bool requireButtonLock() const { return false; }
 
     const char* get_app_name() const { return app_name_; }

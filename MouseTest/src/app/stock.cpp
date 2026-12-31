@@ -13,7 +13,7 @@
 #include <StreamUtils.h>
 
 StockChart::StockChart(AppContext& context) : App("Stock", ST7735_BLACK, context) {
-    client.setInsecure();
+    context_.client.setInsecure();
     http.setReuse(true);
 }
 
@@ -56,7 +56,7 @@ void StockChart::run() {
 void StockChart::stop() {
 
     http.end();
-    client.stop();
+    context_.client.stop();
 
     std::vector<float>().swap(curr_active_prices_);
 
@@ -102,7 +102,7 @@ bool StockChart::requestPriceAndChg() {
              "%s?range=1d&interval=1d",
              symbols_[curr_active_symbol_]);
 
-    http.begin(client, url);
+    http.begin(context_.client, url);
     http.setUserAgent("MouseOS/1.0");
     http.addHeader("Accept", "application/json");
 
@@ -116,7 +116,7 @@ bool StockChart::requestPriceAndChg() {
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
         printMemInfo();
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -139,7 +139,7 @@ bool StockChart::requestPriceAndChg() {
         Serial.println("[ERROR] Json error");
         Serial.println(error.c_str());
         printMemInfo();
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -195,7 +195,7 @@ bool StockChart::requestFullData() {
              "%s?range=1d&interval=1m&indicators=close",
              symbols_[curr_active_symbol_]);
 
-    http.begin(client, url);
+    http.begin(context_.client, url);
     http.setUserAgent("MouseOS/1.0");
     http.addHeader("Accept", "application/json");
 
@@ -209,7 +209,7 @@ bool StockChart::requestFullData() {
     if (status != 200) {
         Serial.println("[ERROR] HTTP error" + String(status));
         printMemInfo();
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -233,7 +233,7 @@ bool StockChart::requestFullData() {
         Serial.println("[ERROR] Json error");
         Serial.println(error.c_str());
         printMemInfo();
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -248,7 +248,7 @@ bool StockChart::requestFullData() {
 
     if (prices_json_arrry.isNull() || prices_json_arrry.size() == 0) {
         Serial.println("[ERROR] Json is null");
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -273,7 +273,7 @@ bool StockChart::requestFullData() {
 
     if (curr_active_prices_.empty()) {
         Serial.println("[ERROR] Godamn yahoo return nothing but shit!");
-        client.stop();
+        context_.client.stop();
         http.end();
         return false;
     }
@@ -304,7 +304,7 @@ void StockChart::render(Display& display) {
 
 void StockChart::prepareScreenshot() {
     http.end();
-    client.stop();
+    context_.client.stop();
 }
 
 void StockChart::finishScreenshot() {}

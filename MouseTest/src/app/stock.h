@@ -112,7 +112,6 @@ class StockChart : public App {
 
     ChartView<float> chart{5, 35, 154, 114, color_, bgColor_, 20, 8, 1, curr_active_prices_};
 
-    MouseTLSClient client;
 
     HTTPClient http;
 

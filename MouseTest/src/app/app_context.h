@@ -4,6 +4,7 @@
 #include "../drivers/joystick.h"
 #include "../drivers/motion_driver.h"
 #include "../drivers/wifi.h"
+#include "../drivers/mouse_tls_client.h"
 
 struct AppContext {
     Display& display;
@@ -12,6 +13,7 @@ struct AppContext {
     Button& buttonA;
     Button& buttonB;
     Wifi& wifi;
+    MouseTLSClient& client;
     uint32_t uptime = 0;
     time_t timestamp = 0;
     struct tm timeInfo{};

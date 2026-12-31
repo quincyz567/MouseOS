@@ -22,8 +22,11 @@ class Display {
 
     uint8_t getWidth() const { return tft_.width(); }
     uint8_t getHeight() const { return tft_.height(); }
+    uint16_t getBufferSize() const { return kBufferSize; }
 
   private:
+
+    static constexpr uint16_t kBufferSize = 16;
     
     bool dirty_ = false;
 
@@ -32,6 +35,8 @@ class Display {
     Adafruit_ST7735& tft_;
 
     SegmentedGFX segmented_canvas_;
+
+    
 
 
 };

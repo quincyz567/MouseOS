@@ -3,7 +3,7 @@
 #include <algorithm>
 
 
-Display::Display(Adafruit_ST7735& tft) : tft_(tft), segmented_canvas_(16) {}
+Display::Display(Adafruit_ST7735& tft) : tft_(tft), segmented_canvas_(kBufferSize) {}
 
 
 void Display::run() {
@@ -11,16 +11,16 @@ void Display::run() {
 
     dirty_ = false;
 
-    for (int i = 0; i < 8; i++) {
-        segmented_canvas_.setY_offset(i * 16);
+    for (int i = 0; i < getHeight() / kBufferSize; i++) {
+        segmented_canvas_.setY_offset(i * kBufferSize);
         segmented_canvas_.clearDisplay();
 
         render_callback_(*this);
 
         tft_.drawRGBBitmap(
-            0, i * 16,
+            0, i * kBufferSize,
             segmented_canvas_.getBuffer(),
-            160, 16
+            160, kBufferSize
         );
     }
 }

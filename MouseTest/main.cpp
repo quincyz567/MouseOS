@@ -1,3 +1,4 @@
+#include "src/drivers/mouse_tls_client.h"
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "src/app/app_manager.h"
@@ -32,6 +33,8 @@
 #include <esp_rom_sys.h>
 #include <time.h>
 
+
+
 volatile size_t failed_size = 0;
 volatile uint32_t failed_caps = 0;
 const char* volatile failed_func = nullptr;
@@ -55,6 +58,7 @@ MotionDriver motion;
 Button buttonA(kButtonAPin);
 Button buttonB(kButtonBPin);
 Wifi wifi;
+MouseTLSClient client;
 
 AppContext app_context_{
     display,
@@ -63,6 +67,7 @@ AppContext app_context_{
     buttonA,
     buttonB,
     wifi,
+    client,
     0,
     0};
 
@@ -86,7 +91,7 @@ uint32_t last_time_print_heap_chunk_info = 0;
 
 void setup() {
 
-    display.setRenderCallback([](Display& target) { app_manager_.render(target);});
+    display.setRenderCallback([](Display& target) { app_manager_.render(target); });
 
     simple_controller_.initUSB();
 
@@ -159,7 +164,6 @@ void loop() {
 
     // Should be moved to task manager (TODO)
     wifi.run();
-
 
     app_context_.update();
 

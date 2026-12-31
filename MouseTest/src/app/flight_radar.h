@@ -35,6 +35,12 @@ struct Route {
     }
 };
 
+enum class Page : uint8_t {
+    Radar,
+    Settings
+};
+
+
 class FlightRadar : public App {
   public:
     FlightRadar(AppContext& context);
@@ -70,9 +76,10 @@ class FlightRadar : public App {
     void renderRect(Display& display, uint16_t color, uint16_t x1, uint16_t y1,
                     uint16_t x2, uint16_t y2, uint16_t x3, uint16_t y3);
 
+    void renderSettingPage(Display& display);
+
   private:
     // adsb.fi — HTTPS
-    MouseTLSClient client;
     HTTPClient http;
 
     // adsb.im — HTTP
@@ -90,20 +97,27 @@ class FlightRadar : public App {
     TextView flight_sign_{0, 1, FLIGHT_YELLOE, View::Alignment::LEFT, 0};
     TextView range_view_{121, 1, FLIGHT_CYAN, View::Alignment::LEFT, 0};
     TextView obs_pt_view_{90, 121, 1, FLIGHT_CYAN};
+    TextView flight_num_view_{112, 1, FLIGHT_CYAN, View::Alignment::LEFT, 0};
 
     TextView type_view_{126, 25, 1, FLIGHT_WHITE};
     TextView ori_view_{126, 45, 1, FLIGHT_CYAN};
     TextView dest_view_{126, 65, 1, FLIGHT_CYAN};
     TextView gs_view_{126, 85, 1, FLIGHT_GREEN};
     TextView alt_view_{126, 105, 1, FLIGHT_GREEN};
+    TextView alt_view_tag_{126, 115, 1, FLIGHT_GREEN};
 
     static constexpr int16_t box_padding_ = 2;
 
+    // In pixel
     static constexpr uint16_t circle_radius_ = 55;
-    static constexpr float plane_circle_radius_ = 3.0f;
+    static constexpr float plane_circle_radius_ = 9.0f;
+
+    Page page_ = Page::Radar;
+
 
   private:
     // latitude and longitute of observation point
+
     // Champaign
     // static constexpr float obs_lat_ = 40.06;
     // static constexpr float obs_lon_ = -88.14;
@@ -112,11 +126,14 @@ class FlightRadar : public App {
     static constexpr float obs_lat_ = 22.78;
     static constexpr float obs_lon_ = 113.34;
 
-
+    // HKG
+    // static constexpr float obs_lat_ = 22.31;
+    // static constexpr float obs_lon_ = 113.92;
 
     // Shenzhen
     // static constexpr float obs_lat_ = 37.64;
     // static constexpr float obs_lon_ = -120.99;
+
 
     static constexpr size_t cache_size_ = 128;
     std::vector<Flight> flights_;
@@ -125,7 +142,7 @@ class FlightRadar : public App {
     uint32_t active_hex_ = 0;
     size_t active_idx_ = 0;
 
-    static constexpr uint16_t range_ = 15;
+    static constexpr uint16_t range_ = 30;
 
     uint32_t last_update_time_ = 0;
     uint32_t last_cache_time_ = 0;
@@ -136,5 +153,5 @@ class FlightRadar : public App {
 
     // Maximum number of flight in the range without
     // resizing vector
-    static constexpr size_t size_ = 20;
+    static constexpr size_t size_ = 40;
 };
