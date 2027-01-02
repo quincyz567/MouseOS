@@ -27,16 +27,13 @@ void FlightRadar::start() {
 
 void FlightRadar::run() {
 
-    bool to_left = context_.joy.toLeft();
     bool dirty = false;
+
+    bool to_left = context_.joy.toLeft();
 
     if (!flights_.empty() && (to_left || context_.joy.toRight())) {
         switchActiveFlight(to_left);
         dirty = true;
-    }
-
-    if (context_.buttonA.justReleased()) {
-
     }
 
     if (context_.uptime - last_update_time_ >= update_inverval_) {
@@ -82,15 +79,7 @@ void FlightRadar::prepareScreenshot() {
 }
 
 void FlightRadar::render(Display& display) {
-
-    switch (page_) {
-        case Page::Radar:
-            renderGraph(display);
-            break;
-        case Page::Settings:
-
-            break;
-    }
+    renderGraph(display);
 }
 
 void FlightRadar::updateIdx() {
@@ -222,7 +211,6 @@ bool FlightRadar::requstBasicInfo() {
         if (flight.isNull()) {
             continue;
         }
-
 
         Flight f{};
 
@@ -465,21 +453,11 @@ void FlightRadar::renderPlane(Display& display, const Flight& flight, uint16_t c
     display.getDisplay().fillRect(x - 1, y - 1, 3, 3, color);
     display.getDisplay().drawLine(x, y, x1, y1, color);
 
-    
     // Radar display style Diamond
     // display.getDisplay().drawLine(x, y - 2, x - 2, y, color);
     // display.getDisplay().drawLine(x, y - 2, x + 2, y, color);
     // display.getDisplay().drawLine(x, y + 2, x - 2, y, color);
     // display.getDisplay().drawLine(x, y + 2, x + 2, y, color);
-
-
-
-
-
-
-
-    
-
 
     // Plane
     // display.getDisplay().drawLine(x1, y1, x2, y2, color);
@@ -561,9 +539,7 @@ void FlightRadar::renderRect(Display& display, uint16_t color, uint16_t x1, uint
                                   y_max - y_min + 1 + 2 * box_padding_, color);
 }
 
-void FlightRadar::renderSettingPage(Display& display) {
-    
-}
+
 
 size_t FlightRadar::hash(const char* flight) {
     uint32_t h = 2166136261u;

@@ -1,13 +1,17 @@
+#pragma once
 #include "menu.h"
 #include "app_context.h"
 
-Menu::Menu(const std::array<App*, 3>& apps, AppContext& context) : App("Menu", BIOS_BLUE, context), apps_(apps) {}
+template <size_t N>
+Menu<N>::Menu(const std::array<App*, N>& apps, AppContext& context) : App("Menu", BIOS_BLUE, context), apps_(apps) {}
 
-void Menu::start() {
+template <size_t N>
+void Menu<N>::start() {
     context_.display.requestRefresh();
 }
 
-void Menu::run() {
+template <size_t N>
+void Menu<N>::run() {
     if (context_.joy.toDown()) {
         app_selection_.moveDown(context_.display);
         context_.display.requestRefresh();
@@ -17,9 +21,11 @@ void Menu::run() {
     }
 }
 
-void Menu::stop() {}
+template <size_t N>
+void Menu<N>::stop() {}
 
-App* Menu::getSelectedApp() {
+template <size_t N>
+App* Menu<N>::getSelectedApp() {
     uint8_t selectedIdx = app_selection_.getSelection();
     if (selectedIdx < apps_.size()) {
         return apps_[selectedIdx];
@@ -27,14 +33,17 @@ App* Menu::getSelectedApp() {
     return nullptr;
 }
 
-
-void Menu::render(Display& display) {
+template <size_t N>
+void Menu<N>::render(Display& display) {
     display.getDisplay().fillScreen(bgColor_);
     app_selection_.render(display);
     title_.render(display, "MouseOS");
-    display.getDisplay().drawFastHLine(5, 30, 150, ST7735_WHITE);
+    display.getDisplay().drawFastHLine(5, 28, 150, ST7735_WHITE);
 }
 
-void Menu::prepareScreenshot() {}
+template <size_t N>
+void Menu<N>::prepareScreenshot() {}
 
-void Menu::finishScreenshot() {}
+
+template <size_t N>
+void Menu<N>::finishScreenshot() {}

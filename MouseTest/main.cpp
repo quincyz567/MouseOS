@@ -32,6 +32,7 @@
 #include <esp_heap_caps.h>
 #include <esp_rom_sys.h>
 #include <time.h>
+#include "src/app/baka_cat.h"
 
 
 
@@ -77,15 +78,16 @@ static bool buttonLock = false;
 StockChart stock_chart_(app_context_);
 SimpleController simple_controller_(app_context_);
 FlightRadar flight_radar_(app_context_);
+BakaCat baka_cat_(app_context_);
 
 // Widgets
 ClockWidget clock_widget_;
 BatteryWidget battery_widget_;
 NetworkWidget network_widget_;
 
-Menu menu_({&stock_chart_, &simple_controller_, &flight_radar_}, app_context_);
+Menu<4> menu_({&stock_chart_, &simple_controller_, &flight_radar_, &baka_cat_}, app_context_);
 
-AppManager app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_, &network_widget_});
+AppManager<4> app_manager_(app_context_, menu_, {&clock_widget_, &battery_widget_, &network_widget_});
 
 uint32_t last_time_print_heap_chunk_info = 0;
 
@@ -143,17 +145,6 @@ void setup() {
 
     Serial.printf("Reset reason: %d\n", esp_reset_reason());
 
-    // display.getDisplay().fillScreen(BIOS_BLUE);
-
-    // display.getDisplay().fillScreen(0xedeb);
-
-    // for (uint8_t i = 0; i < display.getHeight(); i += kMazeBlockSize) {
-    //     display.getDisplay().drawFastHLine(0, i, display.getWidth(), 0x838A);
-    // }
-
-    // for (uint8_t i = 0; i < display.getWidth(); i += kMazeBlockSize) {
-    //     display.getDisplay().drawFastVLine(i, 0, display.getHeight(), 0x838A);
-    // }
 
     //============================================================
 

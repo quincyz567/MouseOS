@@ -7,9 +7,10 @@
 #include "app_context.h"
 #include <cstdint>
 
+template <size_t N>
 class Menu : public App {
   public:
-    Menu(const std::array<App*, 3>& apps, AppContext& context);
+    Menu(const std::array<App*, N>& apps, AppContext& context);
     void start() override;
     void run() override;
     void stop() override;
@@ -23,17 +24,16 @@ class Menu : public App {
   private:
     static constexpr std::array<const char*, 6> apps_name_ = {
         "Stock", "SController", "FRadar",
-        "Thermal", "Resource", "TBD"};
+        "BakaCatMaze", "Resource", "TBD"};
 
-    SelectionView<std::array<const char*, 6>> app_selection_{20, 45, 150, 118,
+    SelectionView<std::array<const char*, 6>> app_selection_{17, 45, 150, 118,
                                                              true, BIOS_BLUE, ST7735_RED,
                                                              10, apps_name_};
 
-    std::array<App*, 3> apps_;
+    std::array<App*, N> apps_;
 
     TextView title_{7, 2, ST7735_WHITE, bgColor_, View::Alignment::LEFT, 7};
 
-    // TextView(uint8_t y, uint8_t size,
-    //          uint16_t color, uint16_t bgColor,
-    //          Alignment aln, int8_t x_offset);
 };
+
+#include "menu.hpp"

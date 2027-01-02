@@ -8,10 +8,11 @@
 #include "menu.h"
 #include <vector>
 
+template <size_t N>
 class AppManager {
   public:
     AppManager(AppContext& app_context,
-               Menu& menu,
+               Menu<N>& menu,
                const std::array<Widget*, 3>& widgets);
 
     void startApp(App& app);
@@ -37,10 +38,12 @@ class AppManager {
   private:
     AppContext& app_context_;
 
-    Menu& menu_;
+    Menu<N>& menu_;
 
     std::array<Widget*, 3> widgets_;
 
     App* active_apps_;
 
 };
+
+#include "app_manager.hpp"

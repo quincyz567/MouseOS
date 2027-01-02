@@ -1,4 +1,3 @@
-#include "selection_view.h"
 #include "../utility.h"
 
 template <typename Container>

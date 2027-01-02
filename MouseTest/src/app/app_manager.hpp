@@ -1,3 +1,4 @@
+#pragma once
 #include "app_manager.h"
 #include "../drivers/png_encoder.h"
 #include "../drivers/segmented_gfx.h"
@@ -10,10 +11,12 @@
 #include "clock.h"
 #include "menu.h"
 
-AppManager::AppManager(AppContext& app_context, Menu& menu, const std::array<Widget*, 3>& widgets)
+template <size_t N>
+AppManager<N>::AppManager(AppContext& app_context, Menu<N>& menu, const std::array<Widget*, 3>& widgets)
     : app_context_(app_context), menu_(menu), widgets_(widgets), active_apps_(&menu) {}
 
-void AppManager::startApp(App& app) {
+template <size_t N>
+void AppManager<N>::startApp(App& app) {
     clear_active_app();
 
     active_apps_ = &app;
@@ -22,14 +25,16 @@ void AppManager::startApp(App& app) {
     renderWidget(app_context_.display);
 }
 
-void AppManager::run() {
+template <size_t N>
+void AppManager<N>::run() {
     active_apps_->run();
     for (const auto& widget : widgets_) {
         widget->run(app_context_);
     }
 }
 
-void AppManager::screenshot() {
+template <size_t N>
+void AppManager<N>::screenshot() {
 
     // We get ram details and release resources
     Serial.println("Just before we release resource (mainly tcp): ");
@@ -74,31 +79,39 @@ void AppManager::screenshot() {
     active_apps_->finishScreenshot();
 }
 
-bool AppManager::in_menu() {
+template <size_t N>
+bool AppManager<N>::in_menu() {
     return active_apps_ == &menu_;
 }
 
+
 // We do not really use it separately, we have unify this function into startApp
-void AppManager::switch_app(App& app) {
+template <size_t N>
+void AppManager<N>::switch_app(App& app) {
     active_apps_ = &app;
 }
 
-void AppManager::clear_active_app() {
+
+template <size_t N>
+void AppManager<N>::clear_active_app() {
     active_apps_->stop();
 }
 
-void AppManager::renderWidget(Display& display) {
+
+template <size_t N>
+void AppManager<N>::renderWidget(Display& display) {
     for (const auto& widget : widgets_) {
         widget->render(display, active_apps_->getBgColor());
     }
 }
 
-
-const char* AppManager::getActiveAppName() const {
+template <size_t N>
+const char* AppManager<N>::getActiveAppName() const {
     return active_apps_->get_app_name();
 }
 
-void AppManager::render(Display& display) {
+template <size_t N>
+void AppManager<N>::render(Display& display) {
     active_apps_->render(display);
     for (const auto& widget : widgets_) {
         widget->render(display);

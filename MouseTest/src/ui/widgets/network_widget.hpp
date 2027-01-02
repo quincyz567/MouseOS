@@ -17,11 +17,11 @@ class NetworkWidget : public Widget {
     void render(Display& display) override {
 
         if (level_ == 0) {
-            display.getDisplay().drawBitmap(93, 5, wifi_icons_[0], 8, 7, 0x4208);
+            display.getDisplay().drawBitmap(95, 4, wifi_icons_[0], 8, 7, 0x4208);
             return;
         }
-        display.getDisplay().drawBitmap(93, 5, wifi_icons_[3], 8, 7, 0x4208);
-        display.getDisplay().drawBitmap(93, 5, wifi_icons_[level_], 8, 7, ST77XX_WHITE);
+        display.getDisplay().drawBitmap(95, 4, wifi_icons_[3], 8, 7, 0x4208);
+        display.getDisplay().drawBitmap(95, 4, wifi_icons_[level_], 8, 7, ST77XX_WHITE);
     }
 
     void render(Display& display, uint16_t bgColor) override {

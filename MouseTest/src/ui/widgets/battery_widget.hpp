@@ -40,10 +40,10 @@ class BatteryWidget : public Widget {
 
     void renderBatteryView(Display& display) {
         uint16_t color = remained_battery_ <= 0.25f ? ST7735_RED : ST7735_WHITE;
-        display.getDisplay().drawRect(140, 5, 13, 7, color);
-        display.getDisplay().fillRect(152, 7, 2, 3, color);
+        display.getDisplay().drawRect(142, 4, 13, 7, color);
+        display.getDisplay().fillRect(154, 6, 2, 3, color);
 
-        display.getDisplay().fillRect(142, 7, 9 * remained_battery_, 3, color);
+        display.getDisplay().fillRect(144, 6, 9 * remained_battery_, 3, color);
     }
 
 

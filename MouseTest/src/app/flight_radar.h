@@ -1,4 +1,6 @@
 #pragma once
+#include "../drivers/mouse_tls_client.h"
+#include "../ui/selection_view.h"
 #include "../ui/text_view.h"
 #include "../ui/view.h"
 #include "../utility.h"
@@ -6,7 +8,6 @@
 #include <HTTPClient.h>
 #include <Network.h>
 #include <NetworkClient.h>
-#include "../drivers/mouse_tls_client.h"
 
 struct Flight {
     uint32_t hex;
@@ -40,7 +41,6 @@ enum class Page : uint8_t {
     Settings
 };
 
-
 class FlightRadar : public App {
   public:
     FlightRadar(AppContext& context);
@@ -64,7 +64,6 @@ class FlightRadar : public App {
     bool requestRouteInfo();
     bool fetchRouteInfo();
 
-
     void renderPlane(Display& display, const Flight& flight, uint16_t color);
 
     void renderAllPlanes(Display& display);
@@ -76,7 +75,6 @@ class FlightRadar : public App {
     void renderRect(Display& display, uint16_t color, uint16_t x1, uint16_t y1,
                     uint16_t x2, uint16_t y2, uint16_t x3, uint16_t y3);
 
-    void renderSettingPage(Display& display);
 
   private:
     // adsb.fi — HTTPS
@@ -112,9 +110,6 @@ class FlightRadar : public App {
     static constexpr uint16_t circle_radius_ = 55;
     static constexpr float plane_circle_radius_ = 9.0f;
 
-    Page page_ = Page::Radar;
-
-
   private:
     // latitude and longitute of observation point
 
@@ -126,6 +121,8 @@ class FlightRadar : public App {
     static constexpr float obs_lat_ = 22.78;
     static constexpr float obs_lon_ = 113.34;
 
+    char* location_[5];
+
     // HKG
     // static constexpr float obs_lat_ = 22.31;
     // static constexpr float obs_lon_ = 113.92;
@@ -134,7 +131,6 @@ class FlightRadar : public App {
     // static constexpr float obs_lat_ = 37.64;
     // static constexpr float obs_lon_ = -120.99;
 
-
     static constexpr size_t cache_size_ = 128;
     std::vector<Flight> flights_;
     Route cache_routes_[cache_size_] = {};
@@ -142,16 +138,34 @@ class FlightRadar : public App {
     uint32_t active_hex_ = 0;
     size_t active_idx_ = 0;
 
-    static constexpr uint16_t range_ = 30;
+    uint16_t range_ = 30;
 
     uint32_t last_update_time_ = 0;
     uint32_t last_cache_time_ = 0;
 
-    static constexpr uint32_t update_inverval_ = 5000;
+    uint32_t update_inverval_ = 5000;
     static constexpr uint32_t cache_interval = 32000;
-
 
     // Maximum number of flight in the range without
     // resizing vector
     static constexpr size_t size_ = 40;
+
+  private:
+    TextView setting_title_{5, 5, 2, FLIGHT_WHITE};
+
+    Page page_ = Page::Radar;
+
+    
+    std::array<char[20], 3> settings_text_{};
+
+    inline static constexpr const char* range_options_[5] = {"10", "15", "20", "25", "30"};
+    inline static constexpr const char* location_options[4] = {"HOME", "ZGGG", "VHHH", "KORD"};
+    inline static constexpr const char* interval_options[3] = {"5s", "8s", "10s"};
+
+    inline static constexpr const uint16_t ranges_[] = {10, 15, 20, 25, 30};
+    inline static constexpr const uint16_t interval_[] = {5, 8, 10};
+
+    SelectionView<std::array<char[20], 3>> setting_selection_view_{20, 20, 150, 120,
+                                                                   false, ST7735_BLACK, FLIGHT_GREEN,
+                                                                   5, settings_text_};
 };
